@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New 2dehands Watch</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #16181d);
+      --card: var(--tg-theme-secondary-bg-color, #1f232b);
+      --text: var(--tg-theme-text-color, #eef1f6);
+      --hint: var(--tg-theme-hint-color, #9aa4b2);
+      --accent: var(--tg-theme-button-color, #4f8cff);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(154, 164, 178, 0.22);
+      --danger: #f87171;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--hint);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--hint);
+      margin: 0 0 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .opt {
+      font-weight: 400;
+      color: var(--hint);
+      font-size: 12px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      font-family: inherit;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .switch-label strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .switch-label span {
+      display: block;
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .toggle {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .toggle input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .toggle input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .error {
+      display: none;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .submit-btn:active {
+      opacity: 0.9;
+    }
+
+    .helper {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #previewBox {
+      display: none;
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>New 2dehands Watch</h1>
+    <p>Fill in what you're looking for. Only name &amp; search query are required.</p>
+  </header>
+
+  <div id="errorBox" class="error"></div>
+
+  <form id="watchForm" novalidate>
+    <div class="card">
+      <div class="section-title">Basic Search</div>
+      <div class="field">
+        <label for="name">Watch Name <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required />
+      </div>
+      <div class="field">
+        <label for="query">Search Query <span class="req">*</span></label>
+        <input type="text" id="query" placeholder="e.g. rtx 3060, borden servies" maxlength="100" required />
+        <div class="helper">Same words you would type on 2dehands.be.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Price &amp; Location <span class="opt">(optional)</span></div>
+      <div class="row field">
+        <div>
+          <label for="minPrice">Min Price (€)</label>
+          <input type="number" id="minPrice" min="0" step="1" placeholder="e.g. 20" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="maxPrice">Max Price (€)</label>
+          <input type="number" id="maxPrice" min="0" step="1" placeholder="e.g. 350" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="row field">
+        <div>
+          <label for="postcode">Postcode</label>
+          <input type="text" id="postcode" placeholder="e.g. 2000" maxlength="10" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="distanceKm">Max Distance (km)</label>
+          <input type="number" id="distanceKm" min="1" max="500" step="1" placeholder="e.g. 50" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="switch-row">
+        <div class="switch-label">
+          <strong>Allow "Bieden" / N.o.t.k.</strong>
+          <span>Include ads without a fixed price</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="allowNegotiable" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Defects &amp; Keywords <span class="opt">(optional)</span></div>
+      <div class="field">
+        <label>Quick-ban defect / junk words</label>
+        <div class="chips" id="presetChips">
+          <button type="button" class="chip" data-word="defect">defect</button>
+          <button type="button" class="chip" data-word="kapot">kapot</button>
+          <button type="button" class="chip" data-word="stuk">stuk</button>
+          <button type="button" class="chip" data-word="gebroken">gebroken</button>
+          <button type="button" class="chip" data-word="gebarsten">gebarsten</button>
+          <button type="button" class="chip" data-word="lege doos">lege doos</button>
+          <button type="button" class="chip" data-word="onderdelen">onderdelen</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="excludeKeywords">Extra Banned Words <span class="opt">(comma-separated)</span></label>
+        <input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" />
+      </div>
+      <div class="field">
+        <label for="includeKeywords">Must Include Words <span class="opt">(comma-separated)</span></label>
+        <input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" />
+        <div class="helper">If filled in, the ad must contain at least one of these words.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Smart AI Filter <span class="opt">(optional)</span></div>
+      <div class="switch-row">
+        <div class="switch-label">
+          <strong>Enable Gemini AI Scoring</strong>
+          <span>Filters junk &amp; summarizes good deals</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="aiEnabled" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field hidden" id="aiPromptWrap" style="margin-top: 12px;">
+        <label for="aiPrompt">What counts as a good deal? <span class="opt">(optional)</span></label>
+        <textarea id="aiPrompt" maxlength="350" placeholder="e.g. Working GPU in good condition, skip mining cards and old models."></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">Save Watch</button>
+  </form>
+
+  <div id="previewBox"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const aiToggle = document.getElementById("aiEnabled");
+    const aiPromptWrap = document.getElementById("aiPromptWrap");
+    const errorBox = document.getElementById("errorBox");
+    const previewBox = document.getElementById("previewBox");
+    const form = document.getElementById("watchForm");
+    const selectedChips = new Set();
+
+    aiToggle.addEventListener("change", () => {
+      aiPromptWrap.classList.toggle("hidden", !aiToggle.checked);
+    });
+
+    document.querySelectorAll("#presetChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const word = chip.dataset.word;
+        if (selectedChips.has(word)) {
+          selectedChips.delete(word);
+          chip.classList.remove("active");
+        } else {
+          selectedChips.add(word);
+          chip.classList.add("active");
+        }
+      });
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+      errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearError() {
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+    }
+
+    function parseList(raw) {
+      return raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function parseOptionalNumber(raw) {
+      const cleaned = raw.trim().replace(",", ".");
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function submitWatch() {
+      clearError();
+      const name = document.getElementById("name").value.trim();
+      const query = document.getElementById("query").value.trim();
+      if (!name) {
+        showError("Please enter a Watch Name.");
+        return;
+      }
+      if (!query) {
+        showError("Please enter a Search Query.");
+        return;
+      }
+
+      const minPrice = parseOptionalNumber(document.getElementById("minPrice").value);
+      const maxPrice = parseOptionalNumber(document.getElementById("maxPrice").value);
+      const distanceKm = parseOptionalNumber(document.getElementById("distanceKm").value);
+      const postcode = document.getElementById("postcode").value.trim() || null;
+
+      if (Number.isNaN(minPrice) || (minPrice !== null && minPrice < 0)) {
+        showError("Min price must be a valid positive number.");
+        return;
+      }
+      if (Number.isNaN(maxPrice) || (maxPrice !== null && maxPrice < 0)) {
+        showError("Max price must be a valid positive number.");
+        return;
+      }
+      if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+        showError("Min price cannot be higher than Max price.");
+        return;
+      }
+      if (Number.isNaN(distanceKm) || (distanceKm !== null && distanceKm <= 0)) {
+        showError("Max distance must be a positive number of km.");
+        return;
+      }
+
+      const excludeSet = new Set([...selectedChips, ...parseList(document.getElementById("excludeKeywords").value)]);
+      const includeKeywords = parseList(document.getElementById("includeKeywords").value);
+      const aiEnabled = aiToggle.checked;
+      const aiPrompt = aiEnabled ? document.getElementById("aiPrompt").value.trim() : "";
+
+      const payload = {
+        action: "add_watch",
+        name,
+        query,
+        min_price: minPrice,
+        max_price: maxPrice,
+        postcode,
+        distance_km: distanceKm,
+        include_keywords: includeKeywords,
+        exclude_keywords: Array.from(excludeSet),
+        allow_negotiable_price: document.getElementById("allowNegotiable").checked,
+        ai_enabled: aiEnabled,
+        ai_prompt: aiPrompt,
+      };
+
+      const encoded = JSON.stringify(payload);
+      if (encoded.length > 3900) {
+        showError("Too much text — please shorten your keyword lists or AI note.");
+        return;
+      }
+
+      if (tg && tg.initData !== undefined && typeof tg.sendData === "function" && tg.platform !== "unknown") {
+        tg.sendData(encoded);
+        return;
+      }
+
+      // Local browser preview fallback (outside Telegram)
+      previewBox.style.display = "block";
+      previewBox.textContent = "Preview payload (open inside Telegram to send):\n\n" + JSON.stringify(payload, null, 2);
+      previewBox.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitWatch();
+    });
+
+    if (tg && tg.MainButton) {
+      tg.MainButton.setText("Save Watch");
+      tg.MainButton.show();
+      tg.MainButton.onClick(submitWatch);
+      // Hide duplicate HTML button when Telegram's native bottom button is active
+      if (tg.platform && tg.platform !== "unknown") {
+        document.getElementById("submitBtn").classList.add("hidden");
+      }
+    }
+  </script>
+</body>
+</html>

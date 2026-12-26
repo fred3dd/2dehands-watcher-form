@@ -3,438 +3,419 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>New 2dehands Watch</title>
+  <title>New Watch — 2dehands Watcher</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #16181d);
-      --card: var(--tg-theme-secondary-bg-color, #1f232b);
-      --text: var(--tg-theme-text-color, #eef1f6);
-      --hint: var(--tg-theme-hint-color, #9aa4b2);
-      --accent: var(--tg-theme-button-color, #4f8cff);
-      --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(154, 164, 178, 0.22);
-      --danger: #f87171;
-      --radius: 12px;
+      --bg: #121110;
+      --card: #1a1816;
+      --card-2: #22201d;
+      --text: #f5efe6;
+      --muted: #9a9186;
+      --cream: #ead9ba;
+      --cream-dark: #1b1712;
+      --gold: #cfa96b;
+      --bad: #e07b72;
+      --border: rgba(245, 235, 218, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 16px 14px 36px;
+      padding: 0 16px 104px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 15px;
-      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    header {
-      margin-bottom: 16px;
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.45;
     }
 
-    header h1 {
-      margin: 0 0 4px;
-      font-size: 20px;
-      font-weight: 700;
+    .wrap { position: relative; z-index: 2; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 10px;
     }
 
-    header p {
-      margin: 0;
-      color: var(--hint);
-      font-size: 13px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
+
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(155deg, #f3e6cc, #cfb68b);
+      color: var(--cream-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; position: relative;
+    }
+    .brand-mark::after {
+      content: ""; position: absolute; top: -4px; right: -2px;
+      width: 12px; height: 8px; background: #c9473e;
+      border-radius: 8px 8px 2px 2px; transform: rotate(16deg);
+      border-bottom: 2px solid #f7f4ee;
+    }
+
+    .stat-chip {
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid rgba(234, 217, 186, 0.24);
+      background: #1d1a16; color: var(--cream);
+      display: flex; align-items: center;
+      font-size: 11.5px; font-weight: 700;
+    }
+
+    .garland {
+      display: flex; justify-content: space-between; padding: 0 4px 14px; position: relative;
+    }
+    .garland::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1.5px; background: rgba(245, 235, 218, 0.16); }
+    .bulb { width: 7px; height: 10px; border-radius: 4px 4px 6px 6px; z-index: 1; }
+    .b-r { background: #d95d52; box-shadow: 0 0 8px rgba(217, 93, 82, 0.7); }
+    .b-y { background: #e8c06f; box-shadow: 0 0 8px rgba(232, 192, 111, 0.7); }
+    .b-g { background: #6eb387; box-shadow: 0 0 8px rgba(110, 179, 135, 0.7); }
+    .b-b { background: #6b9fd4; box-shadow: 0 0 8px rgba(107, 159, 212, 0.7); }
+
+    header h1 { margin: 2px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
     }
 
     .section-title {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--hint);
+      letter-spacing: 0.08em;
+      color: var(--gold);
       margin: 0 0 10px;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
+    .opt { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 11px; }
+    .req { color: var(--bad); }
 
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
-
-    .opt {
-      font-weight: 400;
-      color: var(--hint);
-      font-size: 12px;
-    }
-
-    .req {
-      color: var(--danger);
-    }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #e8dfd2; }
 
     input[type="text"],
     input[type="number"],
     textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #141311;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       outline: none;
-      transition: border-color 0.15s ease;
     }
+    input:focus, textarea:focus { border-color: rgba(234, 217, 186, 0.6); }
+    textarea { resize: vertical; min-height: 68px; font-family: inherit; }
 
-    input:focus,
-    textarea:focus {
-      border-color: var(--accent);
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #141311;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
     }
+    .preset-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 
-    textarea {
-      resize: vertical;
-      min-height: 68px;
-      font-family: inherit;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #141311;
       color: var(--text);
       border-radius: 999px;
       padding: 6px 11px;
-      font-size: 13px;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-text);
+      font-size: 12.5px;
       font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--cream);
+      border-color: var(--cream);
+      color: var(--cream-dark);
+      font-weight: 700;
     }
 
     .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 0;
     }
+    .switch-label strong { display: block; font-size: 13.5px; }
+    .switch-label span { display: block; font-size: 11.5px; color: var(--muted); }
 
-    .switch-label strong {
-      display: block;
-      font-size: 14px;
-    }
-
-    .switch-label span {
-      display: block;
-      font-size: 12px;
-      color: var(--hint);
-    }
-
-    .toggle {
-      position: relative;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .toggle input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
+    .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
     .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
+      position: absolute; inset: 0; background: #2c2823; border-radius: 999px; cursor: pointer; transition: 0.2s;
     }
-
     .slider::before {
-      content: "";
-      position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      top: 3px;
-      background: #ffffff;
-      border-radius: 50%;
-      transition: 0.2s;
+      content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px;
+      background: #f5efe6; border-radius: 50%; transition: 0.2s;
     }
+    .toggle input:checked + .slider { background: var(--cream); }
+    .toggle input:checked + .slider::before { transform: translateX(20px); background: var(--cream-dark); }
 
-    .toggle input:checked + .slider {
-      background: var(--accent);
-    }
-
-    .toggle input:checked + .slider::before {
-      transform: translateX(20px);
-    }
+    .helper { margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .hidden { display: none; }
 
     .error {
       display: none;
-      background: rgba(248, 113, 113, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      color: var(--danger);
-      border-radius: 10px;
+      background: rgba(224, 123, 114, 0.14);
+      border: 1px solid rgba(224, 123, 114, 0.5);
+      color: var(--bad);
+      border-radius: 12px;
       padding: 10px 12px;
       font-size: 13px;
       margin-bottom: 12px;
     }
 
-    .submit-btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      background: var(--accent);
-      color: var(--accent-text);
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .submit-btn:active {
-      opacity: 0.9;
-    }
-
     .secondary-btn {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 999px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
       background: var(--card);
-      color: var(--text);
+      color: var(--cream);
       cursor: pointer;
       margin-bottom: 10px;
     }
 
-    .secondary-btn:active {
-      opacity: 0.85;
-    }
-
-    .preset-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .preset-btn {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 600;
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      background: linear-gradient(180deg, #f3e6cc, #dec7a0);
+      color: var(--cream-dark);
       cursor: pointer;
-      text-align: left;
-    }
-
-    .preset-btn span {
-      display: block;
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--hint);
-    }
-
-    .helper {
-      margin-top: 5px;
-      font-size: 12px;
-      color: var(--hint);
-    }
-
-    .hidden {
-      display: none;
     }
 
     #previewBox {
       display: none;
       margin-top: 12px;
       background: var(--card);
-      border: 1px dashed var(--accent);
-      border-radius: 10px;
+      border: 1px dashed var(--cream);
+      border-radius: 12px;
       padding: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    .dock {
+      position: fixed;
+      left: 12px; right: 12px; bottom: 12px;
+      height: 64px;
+      border-radius: 32px;
+      background: rgba(24, 22, 19, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 235, 218, 0.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5px;
+      z-index: 20;
+    }
+    .dock a {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border-radius: 26px; color: #aaa092; font-size: 10.5px; font-weight: 700; text-decoration: none;
+    }
+    .dock a.active { background: var(--cream); color: var(--cream-dark); }
   </style>
 </head>
 <body>
-  <header>
-    <h1 id="pageTitle">New 2dehands Watch</h1>
-    <p id="pageSubtitle">Fill in what you're looking for. Only name &amp; search query are required.</p>
-  </header>
-
-  <div id="errorBox" class="error"></div>
-
-  <form id="watchForm" novalidate>
-    <div class="card">
-      <div class="section-title">Quick Templates <span class="opt">(optional)</span></div>
-      <div class="preset-row">
-        <button type="button" class="preset-btn" data-preset="pc">PC Part<span>GPU, RAM, CPU bans</span></button>
-        <button type="button" class="preset-btn" data-preset="kitchen">Kitchen / Plates<span>Chips &amp; crack bans</span></button>
-        <button type="button" class="preset-btn" data-preset="furniture">Furniture<span>Damage &amp; parts bans</span></button>
-        <button type="button" class="preset-btn" data-preset="phone">Phone / Tech<span>Broken &amp; box bans</span></button>
-      </div>
+  <canvas id="snowCanvas"></canvas>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><div class="brand-mark">2H</div>Watcher</div>
+      <div class="stat-chip" id="modeBadge">New Watch</div>
     </div>
 
-    <div class="card">
-      <div class="section-title">Basic Search</div>
-      <div class="field">
-        <label for="name">Watch Name <span class="req">*</span></label>
-        <input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required />
-      </div>
-      <div class="field">
-        <label for="query">Search Query <span class="req">*</span></label>
-        <input type="text" id="query" placeholder="e.g. rtx 3060, borden servies" maxlength="100" required />
-        <div class="helper" id="bilingualHint">Same words you would type on 2dehands.be.</div>
-      </div>
-      <div class="switch-row" style="margin-top: 8px;">
-        <div class="switch-label">
-          <strong>Dutch ↔ French Helper</strong>
-          <span>Suggests matching NL/FR search term</span>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" id="bilingualToggle" />
-          <span class="slider"></span>
-        </label>
-      </div>
-      <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:8px;"></button>
+    <div class="garland">
+      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
+      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
+      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
     </div>
 
-    <div class="card">
-      <div class="section-title">Price &amp; Location <span class="opt">(optional)</span></div>
-      <div class="row field">
-        <div>
-          <label for="minPrice">Min Price (€)</label>
-          <input type="number" id="minPrice" min="0" step="1" placeholder="e.g. 20" inputmode="decimal" />
-        </div>
-        <div>
-          <label for="maxPrice">Max Price (€)</label>
-          <input type="number" id="maxPrice" min="0" step="1" placeholder="e.g. 350" inputmode="decimal" />
-        </div>
-      </div>
-      <div class="row field">
-        <div>
-          <label for="postcode">Postcode</label>
-          <input type="text" id="postcode" placeholder="e.g. 2000" maxlength="10" inputmode="numeric" />
-        </div>
-        <div>
-          <label for="distanceKm">Max Distance (km)</label>
-          <input type="number" id="distanceKm" min="1" max="500" step="1" placeholder="e.g. 50" inputmode="numeric" />
-        </div>
-      </div>
-      <div class="switch-row">
-        <div class="switch-label">
-          <strong>Allow "Bieden" / N.o.t.k.</strong>
-          <span>Include ads without a fixed price</span>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" id="allowNegotiable" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
+    <header>
+      <h1 id="pageTitle">New Watch</h1>
+      <p id="pageSubtitle">Only name and search query are required.</p>
+    </header>
 
-    <div class="card">
-      <div class="section-title">Defects &amp; Keywords <span class="opt">(optional)</span></div>
-      <div class="field">
-        <label>Quick-ban defect / junk words</label>
-        <div class="chips" id="presetChips">
-          <button type="button" class="chip" data-word="defect">defect</button>
-          <button type="button" class="chip" data-word="kapot">kapot</button>
-          <button type="button" class="chip" data-word="stuk">stuk</button>
-          <button type="button" class="chip" data-word="gebroken">gebroken</button>
-          <button type="button" class="chip" data-word="gebarsten">gebarsten</button>
-          <button type="button" class="chip" data-word="lege doos">lege doos</button>
-          <button type="button" class="chip" data-word="onderdelen">onderdelen</button>
+    <div id="errorBox" class="error"></div>
+
+    <form id="watchForm" novalidate>
+      <div class="card">
+        <div class="section-title">Quick Templates <span class="opt">(optional)</span></div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="pc">PC Part<span>GPU, RAM, CPU bans</span></button>
+          <button type="button" class="preset-btn" data-preset="kitchen">Kitchen / Plates<span>Chips &amp; crack bans</span></button>
+          <button type="button" class="preset-btn" data-preset="furniture">Furniture<span>Damage &amp; parts bans</span></button>
+          <button type="button" class="preset-btn" data-preset="phone">Phone / Tech<span>Broken &amp; box bans</span></button>
         </div>
       </div>
-      <div class="field">
-        <label for="excludeKeywords">Extra Banned Words <span class="opt">(comma-separated)</span></label>
-        <input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" />
-      </div>
-      <div class="field">
-        <label for="includeKeywords">Must Include Words <span class="opt">(comma-separated)</span></label>
-        <input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" />
-        <div class="helper">If filled in, the ad must contain at least one of these words.</div>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="section-title">Smart AI Filter <span class="opt">(optional)</span></div>
-      <div class="switch-row">
-        <div class="switch-label">
-          <strong>Enable Gemini AI Scoring</strong>
-          <span>Filters junk &amp; summarizes good deals</span>
+      <div class="card">
+        <div class="section-title">Basic Search</div>
+        <div class="field">
+          <label for="name">Watch Name <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required />
         </div>
-        <label class="toggle">
-          <input type="checkbox" id="aiEnabled" />
-          <span class="slider"></span>
-        </label>
+        <div class="field">
+          <label for="query">Search Query <span class="req">*</span></label>
+          <input type="text" id="query" placeholder="e.g. rtx 4070, borden servies" maxlength="100" required />
+          <div class="helper" id="bilingualHint">Same words you would type on 2dehands.be.</div>
+        </div>
+        <div class="switch-row" style="margin-top:8px;">
+          <div class="switch-label">
+            <strong>Dutch ↔ French Helper</strong>
+            <span>Suggests matching NL/FR search term</span>
+          </div>
+          <label class="toggle"><input type="checkbox" id="bilingualToggle" /><span class="slider"></span></label>
+        </div>
+        <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:8px;"></button>
       </div>
-      <div class="field hidden" id="aiPromptWrap" style="margin-top: 12px;">
-        <label for="aiPrompt">What counts as a good deal? <span class="opt">(optional)</span></label>
-        <textarea id="aiPrompt" maxlength="350" placeholder="e.g. Working GPU in good condition, skip mining cards and old models."></textarea>
+
+      <div class="card">
+        <div class="section-title">Price &amp; Location <span class="opt">(optional)</span></div>
+        <div class="row field">
+          <div><label for="minPrice">Min Price (€)</label><input type="number" id="minPrice" min="0" step="1" placeholder="20" inputmode="decimal" /></div>
+          <div><label for="maxPrice">Max Price (€)</label><input type="number" id="maxPrice" min="0" step="1" placeholder="350" inputmode="decimal" /></div>
+        </div>
+        <div class="row field">
+          <div><label for="postcode">Postcode</label><input type="text" id="postcode" placeholder="2000" maxlength="10" inputmode="numeric" /></div>
+          <div><label for="distanceKm">Max Distance (km)</label><input type="number" id="distanceKm" min="1" max="500" step="1" placeholder="50" inputmode="numeric" /></div>
+        </div>
+        <div class="switch-row">
+          <div class="switch-label"><strong>Allow "Bieden" / N.o.t.k.</strong><span>Include ads without a fixed price</span></div>
+          <label class="toggle"><input type="checkbox" id="allowNegotiable" checked /><span class="slider"></span></label>
+        </div>
       </div>
-    </div>
 
-    <button type="button" class="secondary-btn" id="preview2dehandsBtn">Preview on 2dehands.be ↗</button>
-    <button type="submit" class="submit-btn" id="submitBtn">Save Watch</button>
-  </form>
+      <div class="card">
+        <div class="section-title">Defects &amp; Keywords <span class="opt">(optional)</span></div>
+        <div class="field">
+          <label>Quick-ban defect / junk words</label>
+          <div class="chips" id="presetChips">
+            <button type="button" class="chip" data-word="defect">defect</button>
+            <button type="button" class="chip" data-word="kapot">kapot</button>
+            <button type="button" class="chip" data-word="stuk">stuk</button>
+            <button type="button" class="chip" data-word="gebroken">gebroken</button>
+            <button type="button" class="chip" data-word="gebarsten">gebarsten</button>
+            <button type="button" class="chip" data-word="lege doos">lege doos</button>
+            <button type="button" class="chip" data-word="onderdelen">onderdelen</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="excludeKeywords">Extra Banned Words <span class="opt">(comma-separated)</span></label>
+          <input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" />
+        </div>
+        <div class="field">
+          <label for="includeKeywords">Must Include Words <span class="opt">(comma-separated)</span></label>
+          <input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" />
+        </div>
+      </div>
 
-  <div id="previewBox"></div>
+      <div class="card">
+        <div class="section-title">Smart AI Filter <span class="opt">(optional)</span></div>
+        <div class="switch-row">
+          <div class="switch-label"><strong>Enable Gemini AI Scoring</strong><span>Scores deals &amp; writes summaries</span></div>
+          <label class="toggle"><input type="checkbox" id="aiEnabled" /><span class="slider"></span></label>
+        </div>
+        <div class="field hidden" id="aiPromptWrap" style="margin-top:10px;">
+          <label for="aiPrompt">What counts as a good deal?</label>
+          <textarea id="aiPrompt" maxlength="350" placeholder="e.g. Working GPU in good condition, skip mining cards."></textarea>
+        </div>
+      </div>
+
+      <button type="button" class="secondary-btn" id="preview2dehandsBtn">Preview on 2dehands.be ↗</button>
+      <button type="submit" class="submit-btn" id="submitBtn">Save Watch</button>
+    </form>
+
+    <div id="previewBox"></div>
+  </div>
+
+  <nav class="dock">
+    <a href="watches.html">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Watches
+    </a>
+    <a href="status.html">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+      Status
+    </a>
+    <a href="language.html">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+      Language
+    </a>
+    <a class="active" href="index.html">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      New
+    </a>
+  </nav>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
+
+    (function initSnow() {
+      const c = document.getElementById("snowCanvas");
+      const ctx = c.getContext("2d");
+      let w = c.width = window.innerWidth;
+      let h = c.height = window.innerHeight;
+      const flakes = Array.from({ length: 34 }, (_, i) => ({
+        x: (i * 89) % w, y: (i * 61) % h,
+        r: 1.0 + (i % 4) * 0.55, vy: 0.35 + (i % 3) * 0.25,
+        vx: ((i % 5) - 2) * 0.12, a: 0.2 + (i % 4) * 0.12,
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          f.y += f.vy; f.x += f.vx;
+          if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
 
     const aiToggle = document.getElementById("aiEnabled");
     const aiPromptWrap = document.getElementById("aiPromptWrap");
@@ -445,30 +426,14 @@
     const bilingualToggle = document.getElementById("bilingualToggle");
     const applyBilingualBtn = document.getElementById("applyBilingualBtn");
     const bilingualHint = document.getElementById("bilingualHint");
-    const preview2dehandsBtn = document.getElementById("preview2dehandsBtn");
     const selectedChips = new Set();
     let editOriginalName = null;
 
     const NL_FR_PAIRS = [
-      ["videokaart", "carte graphique"],
-      ["moederbord", "carte mère"],
-      ["voeding", "alimentation"],
-      ["behuizing", "boîtier pc"],
-      ["borden", "assiettes"],
-      ["servies", "vaisselle"],
-      ["bestek", "couverts"],
-      ["glazen", "verres"],
-      ["pan", "poêle"],
-      ["tafel", "table"],
-      ["stoel", "chaise"],
-      ["bureaustoel", "chaise de bureau"],
-      ["kast", "armoire"],
-      ["fiets", "vélo"],
-      ["scherm", "écran"],
-      ["toetsenbord", "clavier"],
-      ["muis", "souris"],
-      ["koelkast", "frigo"],
-      ["wasmachine", "machine à laver"],
+      ["videokaart", "carte graphique"], ["moederbord", "carte mère"],
+      ["borden", "assiettes"], ["servies", "vaisselle"], ["tafel", "table"],
+      ["stoel", "chaise"], ["bureaustoel", "chaise de bureau"], ["fiets", "vélo"],
+      ["scherm", "écran"], ["toetsenbord", "clavier"], ["muis", "souris"],
     ];
 
     function findBilingualSuggestion(q) {
@@ -488,47 +453,30 @@
       }
       const match = findBilingualSuggestion(queryInput.value);
       if (match) {
-        applyBilingualBtn.textContent = `Switch to "${match.to}" (from "${match.from}")`;
+        applyBilingualBtn.textContent = `Switch to "${match.to}"`;
         applyBilingualBtn.dataset.target = match.to;
         applyBilingualBtn.style.display = "inline-block";
-        bilingualHint.textContent = `Tip: On 2dehands.be, "${match.to}" often shows extra deals in the other language.`;
+        bilingualHint.textContent = `Tip: "${match.to}" finds extra deals in the other language.`;
       } else {
         applyBilingualBtn.style.display = "none";
-        bilingualHint.textContent = "No automatic NL/FR match found for this term yet.";
+        bilingualHint.textContent = "No automatic NL/FR match found yet.";
       }
     }
 
     bilingualToggle.addEventListener("change", updateBilingualSuggestion);
     queryInput.addEventListener("input", updateBilingualSuggestion);
     applyBilingualBtn.addEventListener("click", () => {
-      const target = applyBilingualBtn.dataset.target;
-      if (target) {
-        queryInput.value = target;
+      if (applyBilingualBtn.dataset.target) {
+        queryInput.value = applyBilingualBtn.dataset.target;
         updateBilingualSuggestion();
       }
     });
 
     const PRESETS = {
-      pc: {
-        chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"],
-        extra: "waterblock, koeler",
-        aiPrompt: "Working PC hardware deal at a fair second-hand price. Skip empty boxes, broken parts, or mining-abused bulk lots.",
-      },
-      kitchen: {
-        chips: ["kapot", "gebroken", "gebarsten"],
-        extra: "beschadigd, chip",
-        aiPrompt: "Usable kitchenware/plates in good condition with no cracks or chips.",
-      },
-      furniture: {
-        chips: ["kapot", "stuk", "onderdelen"],
-        extra: "beschadigd, vlekken",
-        aiPrompt: "Solid furniture in good usable condition with normal wear only.",
-      },
-      phone: {
-        chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"],
-        extra: "icloud, scherm gebarsten, hoesje",
-        aiPrompt: "Working unlocked device in good condition. Skip cases only, cracked screens, or locked phones.",
-      },
+      pc: { chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"], extra: "waterblock, koeler", aiPrompt: "Working PC hardware deal at a fair price. Skip empty boxes and broken parts." },
+      kitchen: { chips: ["kapot", "gebroken", "gebarsten"], extra: "beschadigd, chip", aiPrompt: "Usable plates/kitchenware in good condition with no cracks or chips." },
+      furniture: { chips: ["kapot", "stuk", "onderdelen"], extra: "beschadigd, vlekken", aiPrompt: "Solid furniture in good usable condition." },
+      phone: { chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"], extra: "icloud, scherm gebarsten, hoesje", aiPrompt: "Working unlocked device. Skip cases only or cracked screens." },
     };
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
@@ -537,13 +485,9 @@
         if (!preset) return;
         selectedChips.clear();
         document.querySelectorAll("#presetChips .chip").forEach((chip) => {
-          const word = chip.dataset.word;
-          if (preset.chips.includes(word)) {
-            selectedChips.add(word);
-            chip.classList.add("active");
-          } else {
-            chip.classList.remove("active");
-          }
+          const on = preset.chips.includes(chip.dataset.word);
+          chip.classList.toggle("active", on);
+          if (on) selectedChips.add(chip.dataset.word);
         });
         document.getElementById("excludeKeywords").value = preset.extra;
         aiToggle.checked = true;
@@ -552,104 +496,13 @@
       });
     });
 
-    preview2dehandsBtn.addEventListener("click", () => {
-      const q = queryInput.value.trim();
-      if (!q) {
-        showError("Type a Search Query first to preview results on 2dehands.be.");
-        return;
-      }
-      clearError();
-      const url = `https://www.2dehands.be/q/${encodeURIComponent(q)}/`;
-      if (tg && typeof tg.openLink === "function" && tg.platform && tg.platform !== "unknown") {
-        tg.openLink(url);
-      } else {
-        window.open(url, "_blank", "noopener");
-      }
-    });
-
-    function applyEditDataFromHash() {
-      const hash = window.location.hash || "";
-      if (!hash.startsWith("#edit=")) return;
-      try {
-        const b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
-        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-        const binary = atob(padded);
-        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-        const jsonStr = new TextDecoder().decode(bytes);
-        const data = JSON.parse(jsonStr);
-        if (!data || !data.name) return;
-
-        editOriginalName = data.name;
-        document.title = "Edit 2dehands Watch";
-        document.getElementById("pageTitle").textContent = "Edit Watch";
-        document.getElementById("pageSubtitle").textContent = `Editing "${data.name}". Update any fields and tap Save Changes.`;
-        document.getElementById("submitBtn").textContent = "Save Changes";
-
-        document.getElementById("name").value = data.name || "";
-        document.getElementById("query").value = data.query || "";
-        if (data.min_price !== null && data.min_price !== undefined) {
-          document.getElementById("minPrice").value = data.min_price;
-        }
-        if (data.max_price !== null && data.max_price !== undefined) {
-          document.getElementById("maxPrice").value = data.max_price;
-        }
-        if (data.postcode) {
-          document.getElementById("postcode").value = data.postcode;
-        }
-        if (data.distance_km !== null && data.distance_km !== undefined) {
-          document.getElementById("distanceKm").value = data.distance_km;
-        }
-        if (typeof data.allow_negotiable_price === "boolean") {
-          document.getElementById("allowNegotiable").checked = data.allow_negotiable_price;
-        }
-
-        const chipSet = new Set();
-        document.querySelectorAll("#presetChips .chip").forEach((chip) => {
-          chipSet.add(chip.dataset.word.toLowerCase());
-        });
-        const extraExclude = [];
-        (data.exclude_keywords || []).forEach((kw) => {
-          const lower = String(kw).toLowerCase();
-          if (chipSet.has(lower)) {
-            selectedChips.add(lower);
-            document.querySelectorAll("#presetChips .chip").forEach((chip) => {
-              if (chip.dataset.word.toLowerCase() === lower) chip.classList.add("active");
-            });
-          } else {
-            extraExclude.push(kw);
-          }
-        });
-        if (extraExclude.length) {
-          document.getElementById("excludeKeywords").value = extraExclude.join(", ");
-        }
-        if (Array.isArray(data.include_keywords) && data.include_keywords.length) {
-          document.getElementById("includeKeywords").value = data.include_keywords.join(", ");
-        }
-
-        if (data.ai_enabled) {
-          aiToggle.checked = true;
-          aiPromptWrap.classList.remove("hidden");
-          document.getElementById("aiPrompt").value = data.ai_prompt || "";
-        }
-      } catch (err) {
-        console.error("Failed to load edit payload", err);
-      }
-    }
-
-    aiToggle.addEventListener("change", () => {
-      aiPromptWrap.classList.toggle("hidden", !aiToggle.checked);
-    });
+    aiToggle.addEventListener("change", () => aiPromptWrap.classList.toggle("hidden", !aiToggle.checked));
 
     document.querySelectorAll("#presetChips .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         const word = chip.dataset.word;
-        if (selectedChips.has(word)) {
-          selectedChips.delete(word);
-          chip.classList.remove("active");
-        } else {
-          selectedChips.add(word);
-          chip.classList.add("active");
-        }
+        if (selectedChips.has(word)) { selectedChips.delete(word); chip.classList.remove("active"); }
+        else { selectedChips.add(word); chip.classList.add("active"); }
       });
     });
 
@@ -658,19 +511,7 @@
       errorBox.style.display = "block";
       errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-
-    function clearError() {
-      errorBox.style.display = "none";
-      errorBox.textContent = "";
-    }
-
-    function parseList(raw) {
-      return raw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-    }
-
+    function parseList(raw) { return raw.split(",").map((s) => s.trim()).filter(Boolean); }
     function parseOptionalNumber(raw) {
       const cleaned = raw.trim().replace(",", ".");
       if (!cleaned) return null;
@@ -678,94 +519,93 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    function submitWatch() {
-      clearError();
-      const name = document.getElementById("name").value.trim();
-      const query = document.getElementById("query").value.trim();
-      if (!name) {
-        showError("Please enter a Watch Name.");
-        return;
-      }
-      if (!query) {
-        showError("Please enter a Search Query.");
-        return;
-      }
+    function applyEditDataFromHash() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#edit=")) return;
+      try {
+        const b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        if (!data || !data.name) return;
+        editOriginalName = data.name;
+        document.getElementById("modeBadge").textContent = "Edit Mode";
+        document.getElementById("pageTitle").textContent = "Edit Watch";
+        document.getElementById("pageSubtitle").textContent = `Editing "${data.name}".`;
+        document.getElementById("submitBtn").textContent = "Save Changes";
+        document.getElementById("name").value = data.name || "";
+        document.getElementById("query").value = data.query || "";
+        if (data.min_price != null) document.getElementById("minPrice").value = data.min_price;
+        if (data.max_price != null) document.getElementById("maxPrice").value = data.max_price;
+        if (data.postcode) document.getElementById("postcode").value = data.postcode;
+        if (data.distance_km != null) document.getElementById("distanceKm").value = data.distance_km;
+        if (typeof data.allow_negotiable_price === "boolean") document.getElementById("allowNegotiable").checked = data.allow_negotiable_price;
+        const extraExclude = [];
+        const chipWords = new Set(Array.from(document.querySelectorAll("#presetChips .chip")).map((c) => c.dataset.word.toLowerCase()));
+        (data.exclude_keywords || []).forEach((kw) => {
+          const lower = String(kw).toLowerCase();
+          if (chipWords.has(lower)) {
+            selectedChips.add(lower);
+            document.querySelectorAll("#presetChips .chip").forEach((c) => { if (c.dataset.word.toLowerCase() === lower) c.classList.add("active"); });
+          } else extraExclude.push(kw);
+        });
+        if (extraExclude.length) document.getElementById("excludeKeywords").value = extraExclude.join(", ");
+        if (Array.isArray(data.include_keywords) && data.include_keywords.length) document.getElementById("includeKeywords").value = data.include_keywords.join(", ");
+        if (data.ai_enabled) {
+          aiToggle.checked = true;
+          aiPromptWrap.classList.remove("hidden");
+          document.getElementById("aiPrompt").value = data.ai_prompt || "";
+        }
+      } catch (_e) {}
+    }
 
+    document.getElementById("preview2dehandsBtn").addEventListener("click", () => {
+      const q = queryInput.value.trim();
+      if (!q) { showError("Type a Search Query first."); return; }
+      const url = `https://www.2dehands.be/q/${encodeURIComponent(q)}/`;
+      if (tg && typeof tg.openLink === "function" && tg.platform && tg.platform !== "unknown") tg.openLink(url);
+      else window.open(url, "_blank", "noopener");
+    });
+
+    function submitWatch() {
+      errorBox.style.display = "none";
+      const name = document.getElementById("name").value.trim();
+      const query = queryInput.value.trim();
+      if (!name || !query) { showError("Watch Name and Search Query are required."); return; }
       const minPrice = parseOptionalNumber(document.getElementById("minPrice").value);
       const maxPrice = parseOptionalNumber(document.getElementById("maxPrice").value);
       const distanceKm = parseOptionalNumber(document.getElementById("distanceKm").value);
-      const postcode = document.getElementById("postcode").value.trim() || null;
-
-      if (Number.isNaN(minPrice) || (minPrice !== null && minPrice < 0)) {
-        showError("Min price must be a valid positive number.");
-        return;
-      }
-      if (Number.isNaN(maxPrice) || (maxPrice !== null && maxPrice < 0)) {
-        showError("Max price must be a valid positive number.");
-        return;
-      }
-      if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
-        showError("Min price cannot be higher than Max price.");
-        return;
-      }
-      if (Number.isNaN(distanceKm) || (distanceKm !== null && distanceKm <= 0)) {
-        showError("Max distance must be a positive number of km.");
-        return;
-      }
-
-      const excludeSet = new Set([...selectedChips, ...parseList(document.getElementById("excludeKeywords").value)]);
-      const includeKeywords = parseList(document.getElementById("includeKeywords").value);
-      const aiEnabled = aiToggle.checked;
-      const aiPrompt = aiEnabled ? document.getElementById("aiPrompt").value.trim() : "";
-
+      if (Number.isNaN(minPrice) || Number.isNaN(maxPrice) || Number.isNaN(distanceKm)) { showError("Please enter valid numbers."); return; }
       const payload = {
         action: editOriginalName ? "edit_watch" : "add_watch",
         original_name: editOriginalName || undefined,
-        name,
-        query,
-        min_price: minPrice,
-        max_price: maxPrice,
-        postcode,
+        name, query,
+        min_price: minPrice, max_price: maxPrice,
+        postcode: document.getElementById("postcode").value.trim() || null,
         distance_km: distanceKm,
-        include_keywords: includeKeywords,
-        exclude_keywords: Array.from(excludeSet),
+        include_keywords: parseList(document.getElementById("includeKeywords").value),
+        exclude_keywords: Array.from(new Set([...selectedChips, ...parseList(document.getElementById("excludeKeywords").value)])),
         allow_negotiable_price: document.getElementById("allowNegotiable").checked,
-        ai_enabled: aiEnabled,
-        ai_prompt: aiPrompt,
+        ai_enabled: aiToggle.checked,
+        ai_prompt: aiToggle.checked ? document.getElementById("aiPrompt").value.trim() : "",
       };
-
       const encoded = JSON.stringify(payload);
-      if (encoded.length > 3900) {
-        showError("Too much text — please shorten your keyword lists or AI note.");
-        return;
-      }
-
-      if (tg && tg.initData !== undefined && typeof tg.sendData === "function" && tg.platform !== "unknown") {
+      if (tg && tg.platform && tg.platform !== "unknown" && typeof tg.sendData === "function") {
         tg.sendData(encoded);
         return;
       }
-
-      // Local browser preview fallback (outside Telegram)
       previewBox.style.display = "block";
-      previewBox.textContent = "Preview payload (open inside Telegram to send):\n\n" + JSON.stringify(payload, null, 2);
-      previewBox.scrollIntoView({ behavior: "smooth", block: "end" });
+      previewBox.textContent = "Preview payload:\n\n" + JSON.stringify(payload, null, 2);
     }
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      submitWatch();
-    });
-
+    form.addEventListener("submit", (e) => { e.preventDefault(); submitWatch(); });
     applyEditDataFromHash();
 
     if (tg && tg.MainButton) {
       tg.MainButton.setText(editOriginalName ? "Save Changes" : "Save Watch");
       tg.MainButton.show();
       tg.MainButton.onClick(submitWatch);
-      // Hide duplicate HTML button when Telegram's native bottom button is active
-      if (tg.platform && tg.platform !== "unknown") {
-        document.getElementById("submitBtn").classList.add("hidden");
-      }
+      if (tg.platform && tg.platform !== "unknown") document.getElementById("submitBtn").classList.add("hidden");
     }
   </script>
 </body>

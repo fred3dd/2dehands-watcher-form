@@ -237,6 +237,48 @@
       opacity: 0.9;
     }
 
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .secondary-btn:active {
+      opacity: 0.85;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preset-btn span {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--hint);
+    }
+
     .helper {
       margin-top: 5px;
       font-size: 12px;
@@ -263,13 +305,23 @@
 </head>
 <body>
   <header>
-    <h1>New 2dehands Watch</h1>
-    <p>Fill in what you're looking for. Only name &amp; search query are required.</p>
+    <h1 id="pageTitle">New 2dehands Watch</h1>
+    <p id="pageSubtitle">Fill in what you're looking for. Only name &amp; search query are required.</p>
   </header>
 
   <div id="errorBox" class="error"></div>
 
   <form id="watchForm" novalidate>
+    <div class="card">
+      <div class="section-title">Quick Templates <span class="opt">(optional)</span></div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-preset="pc">PC Part<span>GPU, RAM, CPU bans</span></button>
+        <button type="button" class="preset-btn" data-preset="kitchen">Kitchen / Plates<span>Chips &amp; crack bans</span></button>
+        <button type="button" class="preset-btn" data-preset="furniture">Furniture<span>Damage &amp; parts bans</span></button>
+        <button type="button" class="preset-btn" data-preset="phone">Phone / Tech<span>Broken &amp; box bans</span></button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="section-title">Basic Search</div>
       <div class="field">
@@ -279,8 +331,19 @@
       <div class="field">
         <label for="query">Search Query <span class="req">*</span></label>
         <input type="text" id="query" placeholder="e.g. rtx 3060, borden servies" maxlength="100" required />
-        <div class="helper">Same words you would type on 2dehands.be.</div>
+        <div class="helper" id="bilingualHint">Same words you would type on 2dehands.be.</div>
       </div>
+      <div class="switch-row" style="margin-top: 8px;">
+        <div class="switch-label">
+          <strong>Dutch ↔ French Helper</strong>
+          <span>Suggests matching NL/FR search term</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="bilingualToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:8px;"></button>
     </div>
 
     <div class="card">
@@ -360,6 +423,7 @@
       </div>
     </div>
 
+    <button type="button" class="secondary-btn" id="preview2dehandsBtn">Preview on 2dehands.be ↗</button>
     <button type="submit" class="submit-btn" id="submitBtn">Save Watch</button>
   </form>
 
@@ -377,7 +441,200 @@
     const errorBox = document.getElementById("errorBox");
     const previewBox = document.getElementById("previewBox");
     const form = document.getElementById("watchForm");
+    const queryInput = document.getElementById("query");
+    const bilingualToggle = document.getElementById("bilingualToggle");
+    const applyBilingualBtn = document.getElementById("applyBilingualBtn");
+    const bilingualHint = document.getElementById("bilingualHint");
+    const preview2dehandsBtn = document.getElementById("preview2dehandsBtn");
     const selectedChips = new Set();
+    let editOriginalName = null;
+
+    const NL_FR_PAIRS = [
+      ["videokaart", "carte graphique"],
+      ["moederbord", "carte mère"],
+      ["voeding", "alimentation"],
+      ["behuizing", "boîtier pc"],
+      ["borden", "assiettes"],
+      ["servies", "vaisselle"],
+      ["bestek", "couverts"],
+      ["glazen", "verres"],
+      ["pan", "poêle"],
+      ["tafel", "table"],
+      ["stoel", "chaise"],
+      ["bureaustoel", "chaise de bureau"],
+      ["kast", "armoire"],
+      ["fiets", "vélo"],
+      ["scherm", "écran"],
+      ["toetsenbord", "clavier"],
+      ["muis", "souris"],
+      ["koelkast", "frigo"],
+      ["wasmachine", "machine à laver"],
+    ];
+
+    function findBilingualSuggestion(q) {
+      const lower = (q || "").toLowerCase();
+      for (const [nl, fr] of NL_FR_PAIRS) {
+        if (lower.includes(nl) && !lower.includes(fr)) return { from: nl, to: fr };
+        if (lower.includes(fr) && !lower.includes(nl)) return { from: fr, to: nl };
+      }
+      return null;
+    }
+
+    function updateBilingualSuggestion() {
+      if (!bilingualToggle.checked) {
+        applyBilingualBtn.style.display = "none";
+        bilingualHint.textContent = "Same words you would type on 2dehands.be.";
+        return;
+      }
+      const match = findBilingualSuggestion(queryInput.value);
+      if (match) {
+        applyBilingualBtn.textContent = `Switch to "${match.to}" (from "${match.from}")`;
+        applyBilingualBtn.dataset.target = match.to;
+        applyBilingualBtn.style.display = "inline-block";
+        bilingualHint.textContent = `Tip: On 2dehands.be, "${match.to}" often shows extra deals in the other language.`;
+      } else {
+        applyBilingualBtn.style.display = "none";
+        bilingualHint.textContent = "No automatic NL/FR match found for this term yet.";
+      }
+    }
+
+    bilingualToggle.addEventListener("change", updateBilingualSuggestion);
+    queryInput.addEventListener("input", updateBilingualSuggestion);
+    applyBilingualBtn.addEventListener("click", () => {
+      const target = applyBilingualBtn.dataset.target;
+      if (target) {
+        queryInput.value = target;
+        updateBilingualSuggestion();
+      }
+    });
+
+    const PRESETS = {
+      pc: {
+        chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"],
+        extra: "waterblock, koeler",
+        aiPrompt: "Working PC hardware deal at a fair second-hand price. Skip empty boxes, broken parts, or mining-abused bulk lots.",
+      },
+      kitchen: {
+        chips: ["kapot", "gebroken", "gebarsten"],
+        extra: "beschadigd, chip",
+        aiPrompt: "Usable kitchenware/plates in good condition with no cracks or chips.",
+      },
+      furniture: {
+        chips: ["kapot", "stuk", "onderdelen"],
+        extra: "beschadigd, vlekken",
+        aiPrompt: "Solid furniture in good usable condition with normal wear only.",
+      },
+      phone: {
+        chips: ["defect", "kapot", "stuk", "lege doos", "onderdelen"],
+        extra: "icloud, scherm gebarsten, hoesje",
+        aiPrompt: "Working unlocked device in good condition. Skip cases only, cracked screens, or locked phones.",
+      },
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        selectedChips.clear();
+        document.querySelectorAll("#presetChips .chip").forEach((chip) => {
+          const word = chip.dataset.word;
+          if (preset.chips.includes(word)) {
+            selectedChips.add(word);
+            chip.classList.add("active");
+          } else {
+            chip.classList.remove("active");
+          }
+        });
+        document.getElementById("excludeKeywords").value = preset.extra;
+        aiToggle.checked = true;
+        aiPromptWrap.classList.remove("hidden");
+        document.getElementById("aiPrompt").value = preset.aiPrompt;
+      });
+    });
+
+    preview2dehandsBtn.addEventListener("click", () => {
+      const q = queryInput.value.trim();
+      if (!q) {
+        showError("Type a Search Query first to preview results on 2dehands.be.");
+        return;
+      }
+      clearError();
+      const url = `https://www.2dehands.be/q/${encodeURIComponent(q)}/`;
+      if (tg && typeof tg.openLink === "function" && tg.platform && tg.platform !== "unknown") {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank", "noopener");
+      }
+    });
+
+    function applyEditDataFromHash() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#edit=")) return;
+      try {
+        const b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        const jsonStr = new TextDecoder().decode(bytes);
+        const data = JSON.parse(jsonStr);
+        if (!data || !data.name) return;
+
+        editOriginalName = data.name;
+        document.title = "Edit 2dehands Watch";
+        document.getElementById("pageTitle").textContent = "Edit Watch";
+        document.getElementById("pageSubtitle").textContent = `Editing "${data.name}". Update any fields and tap Save Changes.`;
+        document.getElementById("submitBtn").textContent = "Save Changes";
+
+        document.getElementById("name").value = data.name || "";
+        document.getElementById("query").value = data.query || "";
+        if (data.min_price !== null && data.min_price !== undefined) {
+          document.getElementById("minPrice").value = data.min_price;
+        }
+        if (data.max_price !== null && data.max_price !== undefined) {
+          document.getElementById("maxPrice").value = data.max_price;
+        }
+        if (data.postcode) {
+          document.getElementById("postcode").value = data.postcode;
+        }
+        if (data.distance_km !== null && data.distance_km !== undefined) {
+          document.getElementById("distanceKm").value = data.distance_km;
+        }
+        if (typeof data.allow_negotiable_price === "boolean") {
+          document.getElementById("allowNegotiable").checked = data.allow_negotiable_price;
+        }
+
+        const chipSet = new Set();
+        document.querySelectorAll("#presetChips .chip").forEach((chip) => {
+          chipSet.add(chip.dataset.word.toLowerCase());
+        });
+        const extraExclude = [];
+        (data.exclude_keywords || []).forEach((kw) => {
+          const lower = String(kw).toLowerCase();
+          if (chipSet.has(lower)) {
+            selectedChips.add(lower);
+            document.querySelectorAll("#presetChips .chip").forEach((chip) => {
+              if (chip.dataset.word.toLowerCase() === lower) chip.classList.add("active");
+            });
+          } else {
+            extraExclude.push(kw);
+          }
+        });
+        if (extraExclude.length) {
+          document.getElementById("excludeKeywords").value = extraExclude.join(", ");
+        }
+        if (Array.isArray(data.include_keywords) && data.include_keywords.length) {
+          document.getElementById("includeKeywords").value = data.include_keywords.join(", ");
+        }
+
+        if (data.ai_enabled) {
+          aiToggle.checked = true;
+          aiPromptWrap.classList.remove("hidden");
+          document.getElementById("aiPrompt").value = data.ai_prompt || "";
+        }
+      } catch (err) {
+        console.error("Failed to load edit payload", err);
+      }
+    }
 
     aiToggle.addEventListener("change", () => {
       aiPromptWrap.classList.toggle("hidden", !aiToggle.checked);
@@ -462,7 +719,8 @@
       const aiPrompt = aiEnabled ? document.getElementById("aiPrompt").value.trim() : "";
 
       const payload = {
-        action: "add_watch",
+        action: editOriginalName ? "edit_watch" : "add_watch",
+        original_name: editOriginalName || undefined,
         name,
         query,
         min_price: minPrice,
@@ -498,8 +756,10 @@
       submitWatch();
     });
 
+    applyEditDataFromHash();
+
     if (tg && tg.MainButton) {
-      tg.MainButton.setText("Save Watch");
+      tg.MainButton.setText(editOriginalName ? "Save Changes" : "Save Watch");
       tg.MainButton.show();
       tg.MainButton.onClick(submitWatch);
       // Hide duplicate HTML button when Telegram's native bottom button is active

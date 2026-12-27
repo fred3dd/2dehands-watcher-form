@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Watch — 2dehands Watcher</title>
+  <title>Watcher · 2dehands</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#0e0e19;--card:#1b1b2b;--line:#323246;--text:#f7f6fe;--sub:#afafc9;--violet:#c3b4ff;--hot:#ff9274;--mint:#73e8c1}
@@ -112,6 +112,19 @@
     nav .current{color:#d5c6ff;background:#40355e}
     @media(max-width:365px){body{padding-inline:11px}.offer{padding:10px}.offer-top{gap:10px}.info h2{font-size:16px}.controls button{padding:8px}.hero{padding-inline:13px}.hero strong{font-size:22px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    .card{background:linear-gradient(145deg,#222135,#171724 80%);box-shadow:0 6px 18px #05051233}
+    .stats{display:flex;gap:8px;margin-top:12px}
+    .stats button{flex:1;padding:10px 0;background:#191927;font-size:12px;color:var(--sub)}
+    .stats strong{display:block;color:var(--text);font-size:21px;letter-spacing:-.04em}
+    .stats button:nth-child(2) strong,.savings{color:var(--mint)}
+    .stats button:last-child strong{color:var(--hot)}
+    .savings{font-size:12px;font-weight:650;margin-top:6px}
+    .offer.drop{border-color:#397464}
+    .watch-actions button{min-height:44px}
+    #notice{position:sticky;top:6px;z-index:6;box-shadow:0 6px 20px #0004}
+    body[data-saving] #notice{background:#382f50;border:1px solid #695890}
+    body[data-saving] :is(button,input,select,textarea){pointer-events:none;opacity:.65}
+    @media(prefers-reduced-motion:reduce){.hero .beam{animation:none}}
   </style>
 </head>
 <body>
@@ -462,6 +475,38 @@
       el.onchange = () => change(el.value);
       return el;
     }
+    let pendingId=null;
+    const pendingKey="watcher-pending-"+tg?.initDataUnsafe?.user?.id;
+    if(cloud) try { pendingId=sessionStorage.getItem(pendingKey); } catch {}
+    function remember(id) {
+      pendingId=id;
+      try { if(id) sessionStorage.setItem(pendingKey,id); else sessionStorage.removeItem(pendingKey); } catch {}
+    }
+    async function requestState(payload) {
+      if(cloud && payload){
+        if(state?.readOnly) throw Error("The bot is still in read-only mode.");
+        if(pendingId) throw Error("Tap refresh to check your previous change first.");
+        remember(crypto.randomUUID());
+      }
+      const deadline=Date.now()+24000;
+      for(;;){
+        const res=await fetch(api,{redirect:"error",method:"POST",
+          headers:{"Content-Type":cloud?"text/plain;charset=UTF-8":"application/json"},
+          body:JSON.stringify({initData:tg.initData,payload,page,savedPage,requestId:pendingId||undefined}),
+          signal:window.AbortSignal?.timeout?.(15000)});
+        if(!cloud || !pendingId) return res;
+        if(res.status!==202){
+          if([400,409,410,413].includes(res.status)) remember(null);
+          if(res.status===410) throw Error("Change not found. Refresh and verify before retrying.");
+          if(res.status===409) throw Error("Bot update required. Refresh to see the latest snapshot.");
+          return res;
+        }
+        payload=undefined;
+        if(Date.now()>deadline) throw Error("Still waiting for the bot. Tap refresh to check your change.");
+        $("notice").textContent="Waiting for Watcher to confirm…";
+        await new Promise(resolve=>setTimeout(resolve,1500));
+      }
+    }
     async function sync(payload, background=false) {
       if (busy) return;
       busy = true;
@@ -469,14 +514,13 @@
       if(!background) $("notice").textContent = payload ? "Saving…" : "Loading…";
       try {
         if (!tg?.initData) throw Error("Open this page through Telegram’s Launch app button.");
-        if(cloud && payload) throw Error("This view is read-only. Manage watches in the bot chat.");
-        const res = await fetch(api, {redirect:"error",method:"POST", headers:{"Content-Type":cloud?"text/plain;charset=UTF-8":"application/json"},
-          body:JSON.stringify({initData:tg.initData,payload,page,savedPage}),signal:window.AbortSignal?.timeout?.(15000)});
+        if(payload || pendingId) document.body.dataset.saving="true";
+        const res=await requestState(payload);
         stage="response";
         if (res.status===401 || res.status===403) { $("radar").hidden=true; state=null; $("view").replaceChildren(); $("nav").replaceChildren(); $("editor").hidden=true; }
         if (cloud && res.status===401) throw Error("401 - Telegram sign-in failed. Reopen the app. If it persists, check the bot ID and watcher JWT setting.");
         if (cloud && res.status===404) throw Error("404 - Check the Supabase endpoint URL. Expected /functions/v1/dynamic-processor.");
-        if (cloud && res.status===502) throw Error("502 - Supabase could not read watcher_state. Check the function logs.");
+        if (cloud && res.status===502) throw Error("502 - Database request failed. Tap refresh to check the latest state.");
         if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
         if (cloud && res.status===403) throw Error("No synced data for this Telegram account. Open with the bot owner's account.");
         if (cloud && res.status===503) throw Error("Check the watcher function secrets in Supabase.");
@@ -492,10 +536,11 @@
           busy=false;
           return sync(undefined,background);
         }
-        if(cloud) next.readOnly=true;
+        if(cloud) next.readOnly=next.readOnly!==false;
+        if(cloud && pendingId) remember(null);
         state=next;
         if (state.saved) tab = "Watches";
-        if(!background || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
+        if(!background || state.message || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
         stage="display";
         render();
         if(!background && payload?.action!=="save_offer") window.scrollTo(0,0);
@@ -508,7 +553,12 @@
           "Can't reach the watcher. Check the server and refresh before retrying.";
         $("connection").textContent = "Offline";
         $("connection").setAttribute("data-off","true");
-      } finally { busy = false; }
+      } finally {
+        busy = false;
+        delete document.body.dataset.saving;
+        if(pendingId && state && !document.hidden)
+          setTimeout(()=>{if(pendingId && !busy && !document.hidden) sync(undefined,true)},10000);
+      }
     }
     function editor(watch) {
       if(busy) return;
@@ -574,6 +624,7 @@
       const price=m.price_cents==null?({BID:"Bidding",FREE:"Free",NOTK:"Negotiable"}[m.price_type]||"See listing"):euros.format(m.price_cents/100);
       info.append(node("strong",price));
       if(m.status==="price_drop" && m.previous_price_cents>m.price_cents) info.append(node("del",euros.format(m.previous_price_cents/100)));
+      if(drop && m.price_cents!=null) info.append(node("div",euros.format((m.previous_price_cents-m.price_cents)/100)+" less","savings"));
       info.append(node("p",[m.location,stamp(m.matched_at)].filter(Boolean).join(" · ")));
       top.append(info); item.append(top);
       if(m.ai_score!=null || m.ai_summary){
@@ -671,6 +722,23 @@
       $("watchCount").textContent=state.globalPaused||state.paused?"Paused":count+" active watch"+(count===1?"":"es");
       $("cadence").textContent=state.globalPaused||state.paused?"Checks on hold":!count?"Add a search to begin":state.checking?"Checking listings now":"Every "+state.interval+" min";
       if(tab==="+ New") return;
+      if(tab==="Home"){
+        const stats=node("div","","stats");
+        const drops=state.matches.filter(m=>m.status==="price_drop" && m.previous_price_cents>m.price_cents).length;
+        for(const [label,total,target] of [["Offers",state.matches.length,"All"],["Price drops",drops,"Price drops"],["Saved",state.favorites.length,"Saved"]]){
+          const b=button(label,()=>{
+            if(busy) return;
+            filter="";
+            if(target==="Saved") {tab="Saved";window.scrollTo(0,0);}
+            else mode=target;
+            render();
+            if(target!=="Saved") view.querySelector(".heading")?.scrollIntoView();
+          });
+          b.prepend(node("strong",String(total)));
+          stats.append(b);
+        }
+        view.append(stats);
+      }
       const heading=node("div","","heading");
       heading.append(node("h1",tab==="Home"?"Latest offers":tab));
       if(state.readOnly){
@@ -689,7 +757,7 @@
         for(const w of state.watches){
           const item=node("article","","card watch"+(w.enabled?" activeWatch":""));
           const actions=node("div","","watch-actions");
-          const run=action=>sync({action,name:w.name});
+          const run=action=>sync({action,name:w.name,enabled:action==="toggle_watch"?!w.enabled:undefined});
           item.append(node("small",w.enabled?"Enabled":"Paused"),node("h2",w.name),
             node("p",[w.query,w.max_price!=null?"Up to "+euros.format(w.max_price):"",w.postcode].filter(Boolean).join(" · ")),
             actions);

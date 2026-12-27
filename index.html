@@ -6,7 +6,7 @@
   <title>Watcher · 2dehands</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root{color-scheme:dark;--bg:#0e0e19;--card:#1b1b2b;--line:#323246;--text:#f7f6fe;--sub:#afafc9;--violet:#c3b4ff;--hot:#ff9274;--mint:#73e8c1}
+    :root{color-scheme:dark;--bg:#081523;--card:#1b1b2b;--line:#323246;--text:#f7f6fe;--sub:#afafc9;--violet:#c3b4ff;--hot:#ff9274;--mint:#73e8c1}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     [hidden],.hidden,nav:empty,#notice:empty,#previewBox,.error{display:none!important}
     #previewBox[style*="block"],.error[style*="block"]{display:block!important}
@@ -125,43 +125,228 @@
     body[data-saving] #notice{background:#382f50;border:1px solid #695890}
     body[data-saving] :is(button,input,select,textarea){pointer-events:none;opacity:.65}
     @media(prefers-reduced-motion:reduce){.hero .beam{animation:none}}
+    /* Winter on the canal */
+    :root{--card:#12263a;--line:#29465e;--text:#f4faff;--sub:#adc6db;--violet:#a2e3ff;--hot:#ffbe83;--mint:#83efd7}
+    html{min-height:100%;background:var(--bg)}
+    body{isolation:isolate;min-height:100vh}
+    .valley,#snowfall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    .valley{z-index:-2;overflow:hidden;background:linear-gradient(#21112f,#603165 25%,#ac5279 39%,#ffab82 54%,#53365c 70%,#1b1837)}
+    .valley svg{position:absolute;width:100%;height:100%;stroke:none;inset:0}
+    .valley>svg:first-of-type{min-width:760px;left:50%;transform:translateX(-50%)}
+    .valley .lights{animation:aurora 19s ease-in-out infinite alternate;transform-origin:center}
+    @keyframes aurora{from{transform:translateX(-4%) skewY(-3deg);opacity:.64}to{transform:translateX(4%) skewY(4deg);opacity:1}}
+    html[data-still] .lights{animation:none}
+    .valley::after{content:"";position:absolute;inset:0;background:linear-gradient(#1d0b2666,transparent 25%,#2f123936 48%,transparent 73%,#03122570),radial-gradient(ellipse at center,#25132d75,transparent 78%)}
+    .valley .bank{width:clamp(115px,26vw,420px);height:54%;top:auto;bottom:0}
+    .valley .east{left:auto;right:0;transform:scaleX(-1);height:61%}
+    .valley .stars{background:radial-gradient(circle at 17% 23%,#fff3cb 1px,transparent 1.4px) 0 0/123px 139px,radial-gradient(circle at 74% 69%,#ffe1ecbf .8px,transparent 1.3px) 0 0/71px 83px;position:absolute;inset:0 0 40%;mask-image:linear-gradient(black,transparent)}
+
+    @media(max-width:700px) and (orientation:portrait){
+      .valley>svg:first-of-type{min-width:132%}
+      .valley .bank{width:50%;height:auto;aspect-ratio:260/460;bottom:calc(38% - 51vw)}
+      .valley .east{bottom:calc(40% - 51vw)}
+    }
+    @media(max-width:700px) and (max-height:700px) and (orientation:portrait){
+      .valley .bank{bottom:calc(26% - 51vw)}
+      .valley .east{bottom:calc(28% - 51vw)}
+    }
+    #connection{color:#d9f4ff;text-shadow:0 1px 5px #06192e}
+    .heading h1,.brand,header h1{text-shadow:0 2px 8px #051428}
+    body .card,body .stats button{background:linear-gradient(145deg,#17344ce0,#0a2035ec);border-color:#a0daff42}
+    .hero{min-height:144px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#142c53 15%,#295588 55%,#6ac9c4 100%);box-shadow:inset 0 0 0 1px #b5ebff38,0 12px 30px #030e1e55}
+    .hero svg{max-width:79%;width:79%;color:#fff}
+    .hero:after{background:linear-gradient(90deg,#112c4b 5%,#142f50e0 32%,transparent 66%)}
+    .hero .eyebrow,.hero p{color:#c3e9ff}
+    .hero strong{font-size:clamp(21px,5.6vw,32px);max-width:56%;text-shadow:0 2px 6px #0e2345}
+    .flurry{position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.76;background:radial-gradient(circle at 20% 45%,white 1px,transparent 1.6px) 0 0/71px 82px,radial-gradient(circle at 86% 20%,white .7px,transparent 1.2px) 0 0/46px 41px;animation:drift 5s linear infinite}
+    @keyframes drift{to{background-position:0 82px,0 41px}}
+    .card,.stats button{background:linear-gradient(145deg,#19344aef,#0f2237f5);border-color:#35556b;box-shadow:inset 0 1px 0 #e1fbff0b,0 8px 20px #0002}
+    .stats{margin-top:17px}
+    .stats button{border-radius:17px;font-weight:550}
+    .stats strong{font-size:23px;letter-spacing:-.04em}
+    .info strong,.stats button:first-child strong{color:#d5f4ff}
+    input,textarea,select{background:#0b1c2c}
+    button{background:#203e57}
+    .primary,.submit-btn,.chip.active{background:#a2e3ff;color:#092539}
+    .heading .primary,.submit-btn{background:linear-gradient(110deg,#ffce94,#ffac7a);color:#322016}
+    .evaluation,#notice,.fallback{background:#183952;color:#daefff}
+    .evaluation b{color:#9fe9ed}
+    nav{background:#10263bf5;border-color:#41617a}
+    nav .current,.controls .selected{color:#c5f3ff;background:#26516b;border-color:#427f94}
+    .event p{color:#d6e5f6}
+    .event{border-color:#36546c}
+    .filters{padding-top:10px}
+    .watch-actions{margin-top:21px}
+    .controls{margin-top:19px}
+    .heading{margin-top:24px}
+    [data-drift]{position:relative}
+    .filters{padding-top:13px}
+    .offer{margin-top:20px}
+    .watch-picker{margin:29px 0 4px;max-width:100%}
+    .watch-picker select{display:block;max-width:100%;margin-top:0}
+    .chips{row-gap:14px}
+    .watch-picker[data-drift]::before{left:6px;right:6px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
+    #radar[data-drift]::before,.offer[data-drift]::before{left:10px;right:10px;height:17px;top:-14px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
+    .brand-icon{display:block;width:32px;height:32px;flex:none}
+    .brand-icon svg{display:block}
+    .brand-icon[data-drift]::before{left:3px;right:3px;top:-7px;height:11px}
+    .toggle[data-drift]::before{left:6px;right:6px;top:-7px;height:11px}
+    .snow-field{display:block;min-width:0;margin-top:13px}
+    .snow-field>input,.snow-field>textarea,.snow-field>select{display:block;margin:0;width:100%}
+    .snow-field[data-drift]::before{left:7px;right:7px;top:-10px;height:13px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
+    .row .snow-field[data-drift]::before{background-size:100% 100%}
+    .row.field>div{min-width:0}
+    .row.field>div,.row.field label{display:flex;flex-direction:column}
+    .row.field label{flex:1}
+    .chips,.submit-btn,.secondary-btn,label.card button{margin-top:14px}
+    .watch,.empty,#watchForm>.card,label.card{margin-top:18px}
+    .watch[data-drift]::before,.empty[data-drift]::before,#watchForm>.card[data-drift]::before,label.card[data-drift]::before{left:12px;right:12px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
+    .filters button[data-drift]::before{left:9px;right:9px}
+    @keyframes enterTab{from{opacity:.42;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes showOffer{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:no-preference){
+      .enter-tab{animation:enterTab .28s cubic-bezier(.2,.7,.25,1)}
+      .enter-results .offer{animation:showOffer .23s ease-out}
+    }
+    [data-drift]::before{
+      z-index:1;content:"";position:absolute;pointer-events:none;top:-11px;left:4px;right:4px;height:14px;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath fill='%23b3d9ef' d='M0 13Q1 8 13 8L110 9Q118 8 120 13Q105 11 96 13T66 12Q42 11 24 13T0 13Z'/%3E%3Cpath fill='%23f5fcff' d='M0 12Q2 7 12 7Q18 0 27 4Q36 1 42 6Q48 6 51 9Q65 10 75 7Q84 4 91 8Q97 5 104 8Q117 7 120 12Q102 10 93 11T67 11Q46 10 28 11T0 12Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      transform-origin:bottom;transform:scale(var(--flip,1),var(--depth,.55));filter:drop-shadow(0 1px 1px #0c264533)
+    }
+    [data-drift="right"]{--flip:-1}
+    .snow-fragment{position:fixed;pointer-events:none;z-index:10;background:#f6fcff;border-radius:55% 75% 48% 65%;box-shadow:inset 0 -2px #c2e0f6}
+    #snowfall[hidden]{display:none}
+    #refresh[data-drift]::before{left:8px;right:8px;top:-10px}
+    nav button[data-drift]::before{top:-15px;left:1px;right:1px}
+    nav{background:linear-gradient(165deg,#19374cf7,#0b2034fa);box-shadow:0 12px 32px #020d1dcc,inset 0 1px #bdefff22}
+    nav .current{background:linear-gradient(155deg,#30647e,#204660);box-shadow:inset 0 0 0 1px #a9edff30}
+    .preset-row{row-gap:16px}
+    .fallback{background:radial-gradient(ellipse at 75% 12%,#356885,transparent 70%),linear-gradient(145deg,#24435c,#102538);color:#baeaff}
+    .fallback svg{filter:drop-shadow(0 0 9px #8eebff55)}
+    .heading .primary,.submit-btn{box-shadow:inset 0 1px #fff5,0 4px 14px #ffae7918}
+    .hero p{max-width:54%}
+    html[data-still] .flurry{display:none}
+    html[data-still] [data-drift]::before{display:none}
+    @media(max-width:365px){.hero{min-height:126px}.hero strong{font-size:20px}.watch-actions{gap:4px}}
   </style>
 </head>
 <body>
+  <div class="valley" aria-hidden="true">
+    <div class="stars"></div>
+    <svg viewBox="0 0 1200 850" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="veil" x2="0" y2="1">
+          <stop stop-color="#ac59ff" stop-opacity="0"/>
+          <stop offset=".7" stop-color="#ef67b3" stop-opacity=".19"/>
+          <stop offset="1" stop-color="#ffba88" stop-opacity=".72"/>
+        </linearGradient>
+        <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#af6286"/><stop offset=".38" stop-color="#553965"/><stop offset="1" stop-color="#191735"/></linearGradient>
+        <filter id="haze" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+        <pattern id="forest" width="57" height="84" patternUnits="userSpaceOnUse">
+          <path fill="#291f40" d="M0 84 9 23 18 70 30 4 41 68 49 34 57 84Z"/>
+        </pattern>
+      </defs>
+      <g class="lights" filter="url(#haze)">
+        <path fill="url(#veil)" d="M-180-80H1380V120C1090 14 952 302 714 198S313 48-180 330Z"/>
+        <path fill="url(#veil)" opacity=".72" d="M-160 10H1360V285C1110 98 959 397 678 250S228 155-160 390Z"/>
+        <path fill="none" stroke="#ba78ff" opacity=".42" stroke-width="26" d="M-160 124Q120 28 387 139T836 220T1370 60"/>
+      </g>
+      <path fill="#805380" d="M0 376 88 311 148 360 271 276 414 391 517 356 724 423 883 305 970 369 1080 267 1200 353V600H0Z"/>
+      <path fill="#f0a6ad" d="M0 376 88 311 148 360 92 340 78 349 83 331ZM148 360 271 276 414 391 294 314 302 338 262 308 237 333 242 314ZM970 369 1080 267 1200 353 1100 305 1114 330 1076 301 1048 337 1052 316Z"/>
+      <path fill="#513860" d="M0 328 118 418 222 365 358 467 563 498 780 409 900 457 1092 343 1200 388V620H0Z"/>
+      <path fill="#b67597" d="M0 328 118 418 36 378 44 394 0 367ZM900 457 1092 343 1200 388 1102 366 1068 403 1075 377Z"/>
+      <path fill="#382849" d="M0 422Q290 484 390 532T768 511Q1040 450 1200 437V600H0Z"/>
+      <path fill="#291f40" d="M0 500H1200V539H0Z"/><path fill="url(#forest)" d="M0 420H1200V504H0Z"/>
+      <path fill="url(#lake)" d="M0 539H1200V850H0Z"/>
+      <path stroke="#ffc5a1" stroke-width="2" opacity=".38" d="M0 545h210m-98 13h143m676-9h269m-230 24h158M16 618h231m690-12h242M71 665h168m699 12h211"/>
+    </svg>
+    <svg class="bank" viewBox="0 0 260 460" preserveAspectRatio="xMinYMax slice">
+      <defs>
+        <radialGradient id="bulb"><stop stop-color="#fff8d8"/><stop offset=".22" stop-color="#ffdf91"/><stop offset=".32" stop-color="#ffaf56" stop-opacity=".7"/><stop offset="1" stop-color="#ff8866" stop-opacity="0"/></radialGradient>
+        <circle id="fairy" r="9" fill="url(#bulb)"/>
+        <g id="spruce">
+          <path fill="#18142f" d="M0 0 21 55 14 52 33 91 23 87 45 131 31 126 57 176 5 165V192H-5V165L-57 176-31 126-45 131-23 87-33 91-14 52-21 55Z"/>
+          <path fill="#a786b4" d="M0 0 15 42 1 32-16 46ZM-9 53 0 58 13 52 24 78 3 69-26 82ZM-17 91 0 97 20 89 34 117 2 106-37 120ZM-26 130 0 139 27 128 45 163 0 149-48 165Z"/>
+          <path fill="none" stroke="#f6ad85" stroke-opacity=".5" stroke-width="1" d="M-14 47Q0 68 17 42M-25 82Q-6 97 25 75M-33 113Q2 137 32 108M-46 153Q0 176 47 143"/>
+          <use href="#fairy" x="-11" y="51"/><use href="#fairy" x="6" y="54"/><use href="#fairy" x="-21" y="84"/><use href="#fairy" x="0" y="87"/><use href="#fairy" x="21" y="78"/><use href="#fairy" x="-29" y="115"/><use href="#fairy" x="-9" y="123"/><use href="#fairy" x="17" y="119"/><use href="#fairy" x="-42" y="154"/><use href="#fairy" x="-22" y="162"/><use href="#fairy" x="4" y="161"/><use href="#fairy" x="33" y="151"/>
+        </g>
+        <g id="snowbank">
+          <use href="#spruce" transform="translate(9 37) scale(.8)"/>
+          <use href="#spruce" transform="translate(141 83) scale(.53)"/>
+          <path fill="#42253e" d="M41 181v-52l40-39 41 39v52Z"/>
+          <path fill="#ffd3c4" d="M29 135 81 83 135 134 125 137 81 98 39 138Z"/>
+          <path fill="#ffd985" d="M56 143h8v13h-8zm10 0h8v13h-8zm23 0h8v13h-8zm10 0h8v13h-8zm-22-25h9v12h-9z"/>
+          <path fill="none" stroke="#ffcd84" stroke-linecap="round" stroke-width="3.5" stroke-dasharray=".1 8" d="M40 139 81 100 124 139"/>
+          <ellipse cx="81" cy="150" rx="38" ry="19" fill="#ffb562" opacity=".33" filter="url(#haze)"/>
+          <path fill="#795889" d="M0 164Q107 164 235 220L0 286Z"/>
+          <path fill="#e4acc2" d="M0 164Q107 164 235 220Q107 188 0 181Z"/>
+          <path fill="#241b40" d="M0 239Q189 274 260 460H0Z"/>
+          <use href="#spruce" transform="translate(93 193) scale(.79)"/>
+          <use href="#spruce" transform="translate(13 108) scale(1.48)"/>
+          <use href="#spruce" transform="translate(161 305) scale(.64)"/>
+          <path fill="#422e57" d="M0 349Q130 354 242 460H0Z"/>
+          <path fill="#966991" d="M0 349Q130 354 242 460Q128 379 0 371Z"/>
+        </g>
+      </defs>
+      <use href="#snowbank"/>
+    </svg>
+    <svg class="bank east" viewBox="0 0 260 460" preserveAspectRatio="xMinYMax slice"><use href="#snowbank"/></svg>
+  </div>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
   <div class="topbar">
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="11" fill="#ff9274"/><path d="M4 10l5 13h4l3-7 3 7h4l5-13h-5l-2.5 7-3-7h-3l-3 7L9 10Z" fill="#28141b"/></svg>Watcher</div>
+    <div class="brand"><span class="brand-icon" data-snow-key="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="11" fill="#a9eaff"/><path d="M4 10l5 13h4l3-7 3 7h4l5-13h-5l-2.5 7-3-7h-3l-3 7L9 10Z" fill="#12304c"/></svg></span>Watcher</div>
     <span id="connection"></span>
     <button hidden id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 6"/></svg></button>
   </div>
-  <section id="radar" class="hero" hidden>
-    <svg viewBox="0 0 226 142" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+  <section id="radar" hidden><div class="hero">
+    <svg viewBox="0 0 260 155" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
       <defs>
-        <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#5735a4"/><stop offset=".58" stop-color="#be639e"/><stop offset="1" stop-color="#ff9875"/></linearGradient>
-        <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset="1" stop-color="#ff8569"/></linearGradient>
-        <linearGradient id="beam"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+        <radialGradient id="moonlight"><stop stop-color="#f8ffe9" stop-opacity=".85"/><stop offset="1" stop-color="#67e4ef" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#739fca"/><stop offset="1" stop-color="#244779"/></linearGradient>
+        <pattern id="windows" width="10" height="14" patternUnits="userSpaceOnUse"><rect width="4" height="8" rx="1" fill="#ffc586"/><path stroke="#b86951" stroke-width=".8" d="M0 3h4"/></pattern>
+        <g id="gable">
+          <path fill="currentColor" d="M0 0v-38h5v-6h5v-6h5v-6h7v6h5v6h5v6h5V0Z"/>
+          <path fill="none" stroke="#dcf5ff" stroke-width="3" d="M0-38h5v-6h5v-6h5v-6h7v6h5v6h5v6h5"/>
+          <path fill="url(#windows)" d="M5-30h27v28H5z"/>
+          <circle cx="18" cy="-41" r="3" fill="#ffda8b"/>
+        </g>
+        <g id="fir">
+          <path fill="#102d4b" d="M-19 0l11-19h-7l10-17h-6L0-60l11 24H5l10 17H8L19 0Z"/>
+          <path fill="#b3d9ee" d="M0-60l9 20-10-6-8 7zm-6 26 6 3 6-3 5 10-11-3-11 5zm-4 18 10 5 9-5 7 12L0-7l-16 4z"/>
+        </g>
       </defs>
-      <path fill="url(#dusk)" d="M0 0h226v142H0z"/>
-      <circle cx="146" cy="72" r="44" fill="url(#sun)"/>
-      <g fill="none" stroke="#ffe0cc" stroke-width=".8" opacity=".48">
-        <circle cx="146" cy="72" r="54"/><circle cx="146" cy="72" r="70"/><circle cx="146" cy="72" r="91"/>
-        <path d="M38 72h188M146 0v142" stroke-dasharray="2 5"/>
+      <circle cx="183" cy="44" r="67" fill="url(#moonlight)"/>
+      <circle cx="183" cy="44" r="24" fill="#fff5ce"/>
+      <path fill="#ffe4ae" opacity=".62" d="M174 25a24 24 0 0 0 26 34 24 24 0 0 1-26-34"/>
+      <g fill="#eaffff"><path d="M117 22l1 5 5 1-5 1-1 5-1-5-5-1 5-1zm107 8 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+        <circle cx="147" cy="15" r="1"/><circle cx="93" cy="54" r="1.5"/><circle cx="217" cy="12" r="1.5"/></g>
+      <path fill="#5580ac" d="M0 104Q65 67 114 87T260 69V155H0Z"/>
+      <path fill="#24496c" d="M0 113Q84 88 168 94T260 74V155H0Z"/>
+      <g transform="translate(149 121)">
+        <path fill="#183554" d="M-13 0v-55h-3l6-14h3v-8l7-29 7 29v8h3l6 14h-3V0Z"/>
+        <path stroke="#d4f4ff" stroke-width="3" d="M-16-55H16M-10-69H10M-13-30H13"/>
+        <circle cy="-43" r="8" fill="#ffda99"/>
+        <path stroke="#502f3d" stroke-width="1.6" d="M0-49v6l4 2"/>
+        <rect x="-7" y="-25" width="14" height="25" fill="url(#windows)"/>
       </g>
-      <path class="beam" d="M146 72L146 -10A82 82 0 0 1 207 17Z" fill="url(#beam)"/>
-      <g fill="#fff5ec"><path d="M80 21l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM199 12l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
-        <circle cx="116" cy="10" r="1.5"/><circle cx="208" cy="59" r="2"/><circle cx="57" cy="57" r="2"/></g>
-      <path fill="#713e86" d="M0 96L70 85l18 11 19-9 13 10 16-6 28 9 30-10 15 3 17-11v60H0Z"/>
-      <path fill="#432b71" d="M0 105h72V93l9-10 9 10v12h6V84l7-6 7 6v20h19v10h45v-8h8V94l9-10 9 10v11h5V78l9-12 9 12v32h3v32H0Z"/>
-      <g stroke="#281e4f" stroke-width="3" fill="#281e4f">
-        <path fill="none" d="M146 41l-26 20 26 18 26-18-26-20v38l-26 19V61l52 37V61l-26 18v38l-26-19 52-37v37l-26 19M120 98l-6 27m58-27 6 27m-32-8v10"/>
-        <circle cx="146" cy="41" r="6"/><circle cx="120" cy="61" r="6"/><circle cx="172" cy="61" r="6"/><circle cx="146" cy="79" r="7"/><circle cx="120" cy="98" r="6"/><circle cx="172" cy="98" r="6"/><circle cx="146" cy="117" r="6"/>
-      </g>
-      <path fill="#241b48" d="M0 112q45-20 100 2t126-5v33H0Z"/>
-      <path stroke="#ffb28e" stroke-width="2.5" d="M80 98v4m5-4v4m16-13v5m5-5v5m84 5v4m21-20v5m6-5v5"/>
+      <use href="#gable" transform="translate(79 126) scale(.8)" color="#33607c"/>
+      <use href="#gable" transform="translate(109 126) scale(.88)" color="#80516b"/>
+      <use href="#gable" transform="translate(161 125) scale(.84)" color="#ad594e"/>
+      <use href="#gable" transform="translate(192 126)" color="#354167"/>
+      <path fill="url(#ice)" d="M0 125h260v30H0z"/>
+      <path fill="none" stroke="#ffd28a" stroke-width="2" opacity=".7" d="M170 130h15m-12 5h9m-9 5h4m19-8h14m-9 5h13m-10 5h6"/>
+      <path fill="#ddf5ff" d="M0 119q66-6 151 3t109-4v8H103l-103 7Z"/>
+      <path fill="#a5d0ee" d="M0 128q115-13 157 27H0Zm182 27q38-27 78-22v22Z"/>
+      <use href="#fir" transform="translate(233 142) scale(1.35)"/>
+      <use href="#fir" transform="translate(255 148) scale(.91)"/>
+      <use href="#fir" transform="translate(91 147) scale(.78)"/>
+      <use href="#fir" transform="translate(112 151) scale(.47)"/>
     </svg>
+    <div class="flurry" aria-hidden="true"></div>
     <div class="eyebrow">Belgium · 2dehands</div>
     <strong id="watchCount"></strong>
     <p id="cadence"></p>
-  </section>
+  </div></section>
   <div role="status" id="notice"></div>
   <main id="view"></main>
   <div id="editor">
@@ -177,11 +362,11 @@
         <div class="section-title">Search details</div>
         <div class="field">
           <label for="name">Watch Name <span class="req">*</span></label>
-          <input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required />
+          <span class="snow-field" data-snow-key="field:name"><input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required /></span>
         </div>
         <div class="field">
           <label for="query">Search Query <span class="req">*</span></label>
-          <input type="text" id="query" placeholder="e.g. rtx 4070, borden servies" maxlength="100" required />
+          <span class="snow-field" data-snow-key="field:query"><input type="text" id="query" placeholder="e.g. rtx 4070, borden servies" maxlength="100" required /></span>
           <div class="helper" id="bilingualHint">Same words you would type on 2dehands.be.</div>
         </div>
         <div class="switch-row" style="margin-top:8px;">
@@ -189,9 +374,9 @@
             <strong>Dutch ↔ French Helper</strong>
             <span>Suggests matching NL/FR search term</span>
           </div>
-          <label class="toggle"><input type="checkbox" id="bilingualToggle" /><span class="slider"></span></label>
+          <label class="toggle" data-snow-key="switch:bilingualToggle"><input type="checkbox" id="bilingualToggle" /><span class="slider"></span></label>
         </div>
-        <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:8px;"></button>
+        <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:14px;"></button>
       </div>
 
       <div class="card">
@@ -207,16 +392,16 @@
       <div class="card">
         <div class="section-title">Price &amp; Location <span class="opt">(optional)</span></div>
         <div class="row field">
-          <div><label for="minPrice">Min Price (€)</label><input type="number" id="minPrice" min="0" step="1" placeholder="20" inputmode="decimal" /></div>
-          <div><label for="maxPrice">Max Price (€)</label><input type="number" id="maxPrice" min="0" step="1" placeholder="350" inputmode="decimal" /></div>
+          <div><label for="minPrice">Min Price (€)</label><span class="snow-field" data-snow-key="field:minPrice"><input type="number" id="minPrice" min="0" step="1" placeholder="20" inputmode="decimal" /></span></div>
+          <div><label for="maxPrice">Max Price (€)</label><span class="snow-field" data-snow-key="field:maxPrice"><input type="number" id="maxPrice" min="0" step="1" placeholder="350" inputmode="decimal" /></span></div>
         </div>
         <div class="row field">
-          <div><label for="postcode">Postcode</label><input type="text" id="postcode" placeholder="2000" maxlength="10" inputmode="numeric" /></div>
-          <div><label for="distanceKm">Max Distance (km)</label><input type="number" id="distanceKm" min="1" max="500" step="1" placeholder="50" inputmode="numeric" /></div>
+          <div><label for="postcode">Postcode</label><span class="snow-field" data-snow-key="field:postcode"><input type="text" id="postcode" placeholder="2000" maxlength="10" inputmode="numeric" /></span></div>
+          <div><label for="distanceKm">Max Distance (km)</label><span class="snow-field" data-snow-key="field:distanceKm"><input type="number" id="distanceKm" min="1" max="500" step="1" placeholder="50" inputmode="numeric" /></span></div>
         </div>
         <div class="switch-row">
           <div class="switch-label"><strong>Allow "Bieden" / N.o.t.k.</strong><span>Include ads without a fixed price</span></div>
-          <label class="toggle"><input type="checkbox" id="allowNegotiable" checked /><span class="slider"></span></label>
+          <label class="toggle" data-snow-key="switch:allowNegotiable"><input type="checkbox" id="allowNegotiable" checked /><span class="slider"></span></label>
         </div>
       </div>
 
@@ -236,11 +421,11 @@
         </div>
         <div class="field">
           <label for="excludeKeywords">Other words to exclude <span class="opt">(comma-separated)</span></label>
-          <input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" />
+          <span class="snow-field" data-snow-key="field:excludeKeywords"><input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" /></span>
         </div>
         <div class="field">
           <label for="includeKeywords">Include at least one of these words <span class="opt">(comma-separated)</span></label>
-          <input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" />
+          <span class="snow-field" data-snow-key="field:includeKeywords"><input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" /></span>
         </div>
       </div>
 
@@ -248,11 +433,11 @@
         <div class="section-title">AI evaluation <span class="opt">(optional)</span></div>
         <div class="switch-row">
           <div class="switch-label"><strong>Enable Gemini AI Scoring</strong><span>Scores deals &amp; writes summaries</span></div>
-          <label class="toggle"><input type="checkbox" id="aiEnabled" /><span class="slider"></span></label>
+          <label class="toggle" data-snow-key="switch:aiEnabled"><input type="checkbox" id="aiEnabled" /><span class="slider"></span></label>
         </div>
         <div class="field hidden" id="aiPromptWrap" style="margin-top:10px;">
           <label for="aiPrompt">What counts as a good deal?</label>
-          <textarea id="aiPrompt" maxlength="350" placeholder="e.g. Working GPU in good condition, skip mining cards."></textarea>
+          <span class="snow-field" data-snow-key="field:aiPrompt"><textarea id="aiPrompt" maxlength="350" placeholder="e.g. Working GPU in good condition, skip mining cards."></textarea></span>
         </div>
       </div>
 
@@ -269,10 +454,138 @@
     if (tg) {
       tg.ready(); tg.expand();
       if(tg.isVersionAtLeast?.("6.9")) {
-        tg.setHeaderColor("#0e0e19");
-        tg.setBackgroundColor("#0e0e19");
+        tg.setHeaderColor("#081523");
+        tg.setBackgroundColor("#081523");
       }
     }
+
+    // Keep snow independent of the listing data and Telegram's event handlers.
+    const winter = (() => {
+      const canvas=document.getElementById("snowfall"), ctx=canvas.getContext("2d");
+      const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+      const selector="button,.brand-icon,#radar,.offer,.watch-picker,.snow-field,.toggle,.watch,.empty,#watchForm>.card,label.card";
+      const visible=new Set(), cleared=new Map();
+      const rand=Math.random;
+      let enabled=true, frame=0, last=0, lastDepth=0, width=0, height=0, flakes=[];
+      try {enabled=localStorage.getItem("watcher-snow")!=="off"} catch {}
+      const active=()=>enabled && !motion.matches;
+      const observer=typeof IntersectionObserver==="function" ? new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          if(entry.isIntersecting && entry.target.isConnected) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+      }) : null;
+      function size(){
+        width=canvas.clientWidth; height=canvas.clientHeight;
+        const ratio=Math.min(2,window.devicePixelRatio||1);
+        canvas.width=width*ratio; canvas.height=height*ratio;
+        ctx?.setTransform(ratio,0,0,ratio,0,0);
+        flakes=Array.from({length:Math.min(145,Math.round(width*height/3900))},()=>{
+          const z=rand();
+          return {x:rand()*width,y:rand()*height,r:.55+z*1.35,speed:14+z*34,phase:rand()*6.28};
+        });
+      }
+      function depth(b,now){
+        const age=(now-Number(b.dataset.since))/1000;
+        const d=Math.min(1,Math.max(0,(age-.65)/19))*Number(b.dataset.limit);
+        b.style.setProperty("--depth",d.toFixed(3));
+      }
+      function decorate(){
+        observer?.disconnect();visible.clear();
+        const now=performance.now();
+        for(const [k,t] of cleared) if(now-t>24000) cleared.delete(k);
+        document.querySelectorAll(selector).forEach((b,i)=>{
+          const card=b.closest("article");
+          if(b.parentElement?.id==="watchForm" && b.classList.contains("card")){
+            b.dataset.snowKey="editor:"+b.querySelector(".section-title").textContent;
+          }
+          const id=b.dataset.snowKey || b.id || b.dataset.offer || (card
+            ? JSON.stringify([card.dataset.offer || card.querySelector("h2")?.textContent,
+                Array.from(card.querySelectorAll("button")).indexOf(b)])
+            : b.closest("nav") ? "nav:"+b.textContent : b.textContent);
+          b.dataset.snowKey=id;
+          const nav=b.closest("nav");
+          const variant=nav ? Array.from(nav.children).indexOf(b) : i;
+          b.dataset.drift=variant%2?"right":"left";
+          b.dataset.limit=String((nav ? .38 : .61)+(variant*7%5)*.09);
+          b.dataset.since=String(cleared.get(id)??Number(b.dataset.since??(now-9000-i%6*1100)));
+          depth(b,now);
+          if(observer) observer.observe(b); else visible.add(b);
+        });
+      }
+      function animate(now){
+        frame=requestAnimationFrame(animate);
+        if(now-last<33) return;
+        const dt=Math.min(.09,(now-last)/1000);
+        last=now;
+        if(now-lastDepth>240){
+          for(const b of visible) depth(b,now);
+          lastDepth=now;
+        }
+        if(!ctx) return;
+        ctx.clearRect(0,0,width,height);
+        ctx.fillStyle="#effaff";
+        for(const f of flakes){
+          f.y+=f.speed*dt;
+          f.x+=(6+13*Math.sin(f.phase+now*.00087))*dt;
+          if(f.y>height+3){f.y=-3;f.x=rand()*width}
+          if(f.x>width+3) f.x=-3;
+          if(f.x< -3) f.x=width+3;
+          ctx.globalAlpha=.16+f.r*.25;
+          ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+        }
+      }
+      function update(){
+        cancelAnimationFrame(frame);
+        document.documentElement.toggleAttribute("data-still",!active());
+        if(!active() || document.hidden){
+          document.querySelectorAll(".snow-fragment").forEach(piece=>piece.remove());
+          ctx?.clearRect(0,0,width,height);
+          return;
+        }
+        size();decorate();frame=requestAnimationFrame(animate);
+      }
+      // Capture before the app replaces a button during navigation or a sync.
+      function shake(event){
+        const b=event.target.closest?.("[data-drift]");
+        if(!active() || !b || b.disabled) return;
+        // The native picker may not send a click until after it closes.
+        if(event.type==="pointerdown" && !b.matches(".watch-picker,.snow-field,.toggle")) return;
+        const d=Number(b.style.getPropertyValue("--depth"));
+        const rect=b.getBoundingClientRect(), now=performance.now();
+        cleared.set(b.dataset.snowKey,now); b.dataset.since=String(now);depth(b,now);
+        if(d<.05 || !Element.prototype.animate) return;
+        const count=Math.min(22,Math.ceil(rect.width/8));
+        for(let i=0;i<count;i++){
+          const t=(i+rand())/count, piece=document.createElement("i");
+          piece.className="snow-fragment";piece.setAttribute("aria-hidden","true");
+          const x=rect.left+5+t*(rect.width-10), y=rect.top-4*d-(b.closest("nav")?4:0);
+          const w=(i%3===0 ? 2+rand()*3 : 6+rand()*11)*Math.sqrt(d);
+          Object.assign(piece.style,{left:x+"px",top:y+"px",width:w+"px",height:(w*.58)+"px"});
+          document.body.append(piece);
+          const dx=(t-.5)*53+rand()*23-12, spin=rand()*400-200;
+          const fall=85+rand()*66, lift=12+rand()*67;
+          const frames=Array.from({length:13},(_,j)=>{
+            const u=j/12;
+            return {transform:"translate("+dx*u+"px,"+(fall*u*u-lift*u)+"px) rotate("+spin*u+"deg)",
+              opacity:Math.min(1,2.4*(1-u))};
+          });
+          const flight=piece.animate(frames,{duration:480+rand()*360,easing:"linear",fill:"forwards"});
+          flight.onfinish=flight.oncancel=()=>piece.remove();
+        }
+      }
+      document.addEventListener("click",shake,true);
+      document.addEventListener("pointerdown",shake,true);
+      window.addEventListener("resize",size);
+      document.addEventListener("visibilitychange",update);
+      motion.addEventListener?.("change",update);
+      update();
+      return {decorate,enabled:()=>enabled,toggle(){
+        enabled=!enabled;
+        try {localStorage.setItem("watcher-snow",enabled?"on":"off")} catch {}
+        update();
+      }};
+    })();
 
     const aiToggle = document.getElementById("aiEnabled");
     const aiPromptWrap = document.getElementById("aiPromptWrap");
@@ -606,6 +919,7 @@
     }
     function offer(m) {
       const item=node("article","","card offer");
+      item.dataset.offer=JSON.stringify([m.watch_name,m.item_id]);
       const photo=safeUrl(m.image_url,true), url=safeUrl(m.url);
       const top=node("div","","offer-top");
       const drop=m.status==="price_drop" && m.previous_price_cents>m.price_cents;
@@ -653,7 +967,14 @@
       const n=saved?savedPage:page;
       const names=[...new Set(items.map(m=>m.watch_name))];
       if(!names.includes(filter)) filter="";
-      if(names.length>1) view.append(select([["","All watches on this page"],...names.map(n=>[n,n])],filter,v=>{filter=v;render()}));
+      if(names.length>1){
+        const picker=node("div","","watch-picker");
+        picker.dataset.snowKey="watch-picker";
+        const menu=select([["","All watches on this page"],...names.map(n=>[n,n])],filter,v=>{filter=v;render()});
+        menu.setAttribute("aria-label","Filter by watch");
+        picker.append(menu);
+        view.append(picker);
+      }
       if(!items.length){
         const box=node("section","","card empty");
         box.append(icon(saved?"Saved":"Watches"),node("h2",saved?"Save offers for later":"No new offers yet"),
@@ -672,6 +993,7 @@
         const modes=node("div","","filters");
         for (const label of ["All","Price drops","AI 8+"]) {
           const btn=button(label,()=>{mode=label;render()},label===mode?"primary":"");
+          btn.dataset.snowKey="feed:"+label;
           btn.setAttribute("aria-pressed",String(mode===label));
           modes.append(btn);
         }
@@ -700,8 +1022,22 @@
       }
       if(entries.length>activityLimit) view.append(button("Show older activity",()=>{activityLimit+=30;render()}));
     }
+    let lastTab, lastMode, lastFilter;
     function render() {
+      queueMicrotask(winter.decorate);
       const view=$("view");
+      const changedTab=lastTab!==undefined && lastTab!==tab;
+      const changedResults=!changedTab && lastTab && (mode!==lastMode || filter!==lastFilter);
+      lastTab=tab;lastMode=mode;lastFilter=filter;
+      for(const panel of [view,$("radar"),$("editor")]){
+        panel.classList.remove("enter-tab","enter-results");
+        if(changedTab){
+          // Restart the entrance even when a second tab is tapped mid-animation.
+          void panel.offsetWidth;
+          panel.classList.add("enter-tab");
+        }
+      }
+      if(changedResults) view.classList.add("enter-results");
       view.replaceChildren();
       $("editor").hidden=tab!=="+ New";
       $("nav").replaceChildren(...tabs.map(t=>{
@@ -732,9 +1068,15 @@
             if(target==="Saved") {tab="Saved";window.scrollTo(0,0);}
             else mode=target;
             render();
-            if(target!=="Saved") view.querySelector(".heading")?.scrollIntoView();
+            if(target!=="Saved"){
+              const heading=view.querySelector(".heading");
+              const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              if(heading) window.scrollTo({top:window.scrollY+heading.getBoundingClientRect().top-24,
+                behavior:reduce?"instant":"smooth"});
+            }
           });
           b.prepend(node("strong",String(total)));
+          b.dataset.snowKey="stats:"+target;
           stats.append(b);
         }
         view.append(stats);
@@ -766,8 +1108,21 @@
           view.append(item);
         }
       } else {
-        const field=(title,control)=>{const label=node("label",title,"card");label.append(control);view.append(label)};
-        if(typeof tg.addToHomeScreen==="function" && tg.isVersionAtLeast?.("8.0")){
+        const field=(title,control)=>{
+          const label=node("label",title,"card");
+          label.dataset.snowKey="settings-card:"+title;
+          if(control.tagName==="SELECT"){
+            const shell=node("span","","snow-field");
+            shell.dataset.snowKey="settings-field:"+title;
+            shell.append(control);
+            label.append(shell);
+          } else label.append(control);
+          view.append(label);
+        };
+        const snow=button(winter.enabled()?"Snow on":"Snow off",()=>{winter.toggle();render()});
+        snow.setAttribute("aria-pressed",String(winter.enabled()));
+        field("Winter effects",snow);
+        if(typeof tg?.addToHomeScreen==="function" && tg.isVersionAtLeast?.("8.0")){
           view.append(button("Add to home screen",()=>tg.addToHomeScreen()));
         }
         if(state.readOnly){

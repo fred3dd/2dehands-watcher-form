@@ -2,277 +2,156 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>New Watch — 2dehands Watcher</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #121110;
-      --card: #1a1816;
-      --card-2: #22201d;
-      --text: #f5efe6;
-      --muted: #9a9186;
-      --cream: #ead9ba;
-      --cream-dark: #1b1712;
-      --gold: #cfa96b;
-      --bad: #e07b72;
-      --border: rgba(245, 235, 218, 0.09);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      padding: 0 16px 104px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 5;
-      opacity: 0.45;
-    }
-
-    .wrap { position: relative; z-index: 2; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 0 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .brand-mark {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: linear-gradient(155deg, #f3e6cc, #cfb68b);
-      color: var(--cream-dark);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px; position: relative;
-    }
-    .brand-mark::after {
-      content: ""; position: absolute; top: -4px; right: -2px;
-      width: 12px; height: 8px; background: #c9473e;
-      border-radius: 8px 8px 2px 2px; transform: rotate(16deg);
-      border-bottom: 2px solid #f7f4ee;
-    }
-
-    .stat-chip {
-      height: 32px; padding: 0 12px; border-radius: 999px;
-      border: 1px solid rgba(234, 217, 186, 0.24);
-      background: #1d1a16; color: var(--cream);
-      display: flex; align-items: center;
-      font-size: 11.5px; font-weight: 700;
-    }
-
-    .garland {
-      display: flex; justify-content: space-between; padding: 0 4px 14px; position: relative;
-    }
-    .garland::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1.5px; background: rgba(245, 235, 218, 0.16); }
-    .bulb { width: 7px; height: 10px; border-radius: 4px 4px 6px 6px; z-index: 1; }
-    .b-r { background: #d95d52; box-shadow: 0 0 8px rgba(217, 93, 82, 0.7); }
-    .b-y { background: #e8c06f; box-shadow: 0 0 8px rgba(232, 192, 111, 0.7); }
-    .b-g { background: #6eb387; box-shadow: 0 0 8px rgba(110, 179, 135, 0.7); }
-    .b-b { background: #6b9fd4; box-shadow: 0 0 8px rgba(107, 159, 212, 0.7); }
-
-    header h1 { margin: 2px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    header p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      margin: 0 0 10px;
-    }
-
-    .opt { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 11px; }
-    .req { color: var(--bad); }
-
-    .field { margin-bottom: 11px; }
-    .field:last-child { margin-bottom: 0; }
-
-    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #e8dfd2; }
-
-    input[type="text"],
-    input[type="number"],
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #141311;
-      color: var(--text);
-      font-size: 14.5px;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: rgba(234, 217, 186, 0.6); }
-    textarea { resize: vertical; min-height: 68px; font-family: inherit; }
-
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .preset-btn {
-      border: 1px solid var(--border);
-      background: #141311;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-    .preset-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip {
-      border: 1px solid var(--border);
-      background: #141311;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--cream);
-      border-color: var(--cream);
-      color: var(--cream-dark);
-      font-weight: 700;
-    }
-
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 0;
-    }
-    .switch-label strong { display: block; font-size: 13.5px; }
-    .switch-label span { display: block; font-size: 11.5px; color: var(--muted); }
-
-    .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
-    .toggle input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; background: #2c2823; border-radius: 999px; cursor: pointer; transition: 0.2s;
-    }
-    .slider::before {
-      content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px;
-      background: #f5efe6; border-radius: 50%; transition: 0.2s;
-    }
-    .toggle input:checked + .slider { background: var(--cream); }
-    .toggle input:checked + .slider::before { transform: translateX(20px); background: var(--cream-dark); }
-
-    .helper { margin-top: 5px; font-size: 11.5px; color: var(--muted); }
-    .hidden { display: none; }
-
-    .error {
-      display: none;
-      background: rgba(224, 123, 114, 0.14);
-      border: 1px solid rgba(224, 123, 114, 0.5);
-      color: var(--bad);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-
-    .secondary-btn {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      background: var(--card);
-      color: var(--cream);
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .submit-btn {
-      width: 100%;
-      border: none;
-      border-radius: 999px;
-      padding: 14px;
-      font-size: 15px;
-      font-weight: 800;
-      background: linear-gradient(180deg, #f3e6cc, #dec7a0);
-      color: var(--cream-dark);
-      cursor: pointer;
-    }
-
-    #previewBox {
-      display: none;
-      margin-top: 12px;
-      background: var(--card);
-      border: 1px dashed var(--cream);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .dock {
-      position: fixed;
-      left: 12px; right: 12px; bottom: 12px;
-      height: 64px;
-      border-radius: 32px;
-      background: rgba(24, 22, 19, 0.94);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(245, 235, 218, 0.12);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 5px;
-      z-index: 20;
-    }
-    .dock a {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      border-radius: 26px; color: #aaa092; font-size: 10.5px; font-weight: 700; text-decoration: none;
-    }
-    .dock a.active { background: var(--cream); color: var(--cream-dark); }
+    :root{color-scheme:dark;--bg:#0e0e19;--card:#1b1b2b;--line:#323246;--text:#f7f6fe;--sub:#afafc9;--violet:#c3b4ff;--hot:#ff9274;--mint:#73e8c1}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    [hidden],.hidden,nav:empty,#notice:empty,#previewBox,.error{display:none!important}
+    #previewBox[style*="block"],.error[style*="block"]{display:block!important}
+    html{background:var(--bg);scroll-padding-top:12px}
+    body{margin:auto;max-width:620px;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(110px + env(safe-area-inset-bottom))}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(25px,7vw,33px);letter-spacing:-.045em;line-height:1.15}
+    h2{font-size:19px;letter-spacing:-.025em;line-height:1.22;margin:5px 0 8px}
+    p,.helper,.opt,.switch-label span,.preset-btn span{color:var(--sub);font-size:13px}
+    small,.section-title,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--violet)}
+    button,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:13px;color:var(--text);min-height:44px;background:#28283e}
+    button,select{cursor:pointer;font-size:14px;font-weight:650;padding:9px 14px;transition:transform .16s,background .16s}
+    button:active{transform:scale(.96)}
+    button:focus-visible,select:focus-visible,input:focus,textarea:focus,.toggle:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+    svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+    .topbar,.brand,.controls,.filters,.heading,.switch-row,.scanline{display:flex;align-items:center;gap:9px}
+    .topbar{padding:17px 0}
+    .brand{font-weight:800;font-size:21px;letter-spacing:-1px}
+    .brand svg{width:32px;height:32px;stroke:none}
+    #connection{margin-left:auto;color:var(--sub);font-size:12px;display:flex;align-items:center;gap:6px}
+    #connection:before,.status-dot{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #73e8c177}
+    #connection[data-off=true]:before{background:var(--hot);box-shadow:none}
+    #refresh{border-radius:50%;width:40px;height:40px;min-height:40px;padding:8px;display:grid;place-items:center;background:var(--card)}
+    .hero{position:relative;overflow:hidden;border-radius:25px;padding:21px 18px;isolation:isolate;background:linear-gradient(112deg,#302354,#5433a1 60%,#9455bc);box-shadow:inset 0 1px 0 #ffffff26}
+    .hero svg{position:absolute;inset:0 0 0 auto;width:auto;height:100%;max-width:68%;stroke:none;z-index:-1}
+    .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#302354 0%,#302354cc 35%,transparent 69%);z-index:-1}
+    .hero .eyebrow{color:#e2d7ff;font-size:10px;letter-spacing:.15em}
+    .hero strong{display:block;letter-spacing:-.045em;font-size:clamp(24px,6.6vw,32px);line-height:1.1;margin:8px 0}
+    .hero p{color:#e9e1ff;font-size:12px}
+    .hero .beam{transform-origin:146px 72px;animation:sweep 12s linear infinite}
+    @keyframes sweep{to{transform:rotate(360deg)}}
+    .heading,.switch-row{justify-content:space-between}
+    .heading,header{margin:18px 0 15px}
+    .heading button{white-space:nowrap;min-height:40px}
+    .primary,.submit-btn,.chip.active{background:var(--violet);border-color:transparent;color:#211738}
+    .heading .primary,.submit-btn{background:var(--hot);color:#28141b}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:17px;overflow-wrap:anywhere;margin:12px 0}
+    .offer{padding:13px;box-shadow:0 7px 22px #0001}
+    .offer-top{display:flex;gap:14px}
+    .offer img,.fallback{width:33%;aspect-ratio:1;align-self:stretch;min-height:112px;object-fit:cover;border-radius:13px;background:#302a49}
+    .fallback{display:grid;place-items:center;flex-shrink:0;background:radial-gradient(circle,#493478,#292342);color:var(--violet)}
+    .fallback svg,.empty svg{width:40px;height:40px}
+    .info{flex:1;min-width:0;padding:2px 0}
+    .info small{font-size:10px}
+    .info h2{font-size:17px}
+    .info strong{font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .info del{margin-left:7px;color:var(--sub);font-size:12px}
+    .info p{font-size:12px;margin-top:3px}
+    .drop .info small,.drop .info strong,.activeWatch small{color:var(--mint)}
+    .evaluation{margin:12px 0 0;font-size:13px;color:#d9d4ef;line-height:1.5;background:#262239;border-radius:12px;padding:10px 12px}
+    .evaluation b{color:#d2c0ff;display:block}
+    .evaluation b:before{content:"✦";margin-right:6px}
+    .evaluation div{margin-top:3px}
+    .controls{margin-top:13px}
+    .controls button{display:flex;gap:6px;align-items:center;justify-content:center;flex:1}
+    .controls button:last-child{flex:0 0 auto}
+    .controls .selected{color:var(--hot);background:#3a2730;border-color:#603a41}
+    .empty{text-align:center;padding:35px 20px}
+    .empty svg{color:var(--violet);margin-bottom:10px}
+    .empty button{margin-top:18px}
+    .filters{gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:3px}
+    .filters button{min-height:38px;border-radius:30px;font-size:13px;flex:1;white-space:nowrap;padding:7px 11px}
+    .event{padding:17px 0 16px 21px;position:relative;border-left:1px solid #444059;margin-left:6px}
+    .event:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--violet);position:absolute;left:-5px;top:24px;box-shadow:0 0 0 4px var(--bg)}
+    .event[data-kind=Offers]:before{background:var(--hot)}
+    .event[data-kind=Checks]:before{background:var(--mint)}
+    time{float:right;color:var(--sub);font-size:12px;margin-top:3px}
+    .event p,#notice,#previewBox{white-space:pre-line;overflow-wrap:anywhere}
+    .event p{margin-top:5px;color:#dddcea}
+    #notice,.error,#previewBox{padding:12px 15px;border-radius:15px;background:#312949;color:#e3ddff;font-size:14px;margin-bottom:12px}
+    .error{background:#40252f;color:#ffc6b8}
+    .scanline{justify-content:space-between}
+    .watch{border-left:3px solid #57566d}
+    .activeWatch{border-left-color:var(--mint)}
+    .watch-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:15px}
+    .watch-actions button{padding:6px 2px;font-size:13px}
+    .danger{color:#ffa896;background:#382431;border-color:transparent}
+    label{display:block;font-weight:600;font-size:14px}
+    label.card{display:block;margin:10px 0}
+    label.card button,select,input,textarea,.secondary-btn,.submit-btn{width:100%;margin-top:8px}
+    input,textarea,select{padding:11px 12px;min-width:0;background:#12121f}
+    input,textarea{font-size:16px}
+    input::placeholder,textarea::placeholder{color:#9695ae}
+    textarea{min-height:100px;resize:vertical}
+    header p,.helper{margin-top:6px}
+    .row,.preset-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .preset-row,.field,.switch-row{margin-top:14px}
+    .preset-btn{font-size:13px;text-align:left;padding:10px}
+    .switch-label span,.preset-btn span{display:block;font-size:12px;font-weight:400;margin-top:3px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .chip{padding:5px 11px;min-height:36px;font-size:13px;border-radius:30px}
+    .opt{font-weight:400;font-size:11px;text-transform:none;letter-spacing:0}
+    .req{color:var(--hot)}
+    .toggle{position:relative;width:46px;height:26px;flex-shrink:0;border-radius:22px}
+    .toggle input{position:absolute;opacity:0;inset:0;min-height:0;margin:0}
+    .slider{position:absolute;inset:0;background:#48485e;border-radius:20px;cursor:pointer}
+    .slider:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:white;transition:transform .18s}
+    .toggle input:checked + .slider{background:var(--violet)}
+    .toggle input:checked + .slider:before{background:#231939;transform:translateX(20px)}
+    .submit-btn{min-height:52px;font-weight:750}
+    nav{position:fixed;z-index:5;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(calc(100% - 20px),600px);padding:7px;background:#212133f5;border:1px solid #39394e;box-shadow:0 8px 28px #0008;border-radius:23px;backdrop-filter:blur(16px)}
+    nav button{border:0;background:transparent;color:var(--sub);flex:1;display:grid;place-items:center;gap:4px;padding:8px 0;font-size:11px;min-width:0;border-radius:16px}
+    nav .current{color:#d5c6ff;background:#40355e}
+    @media(max-width:365px){body{padding-inline:11px}.offer{padding:10px}.offer-top{gap:10px}.info h2{font-size:16px}.controls button{padding:8px}.hero{padding-inline:13px}.hero strong{font-size:22px}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <canvas id="snowCanvas"></canvas>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand"><div class="brand-mark">2H</div>Watcher</div>
-      <div class="stat-chip" id="modeBadge">New Watch</div>
-    </div>
-
-    <div class="garland">
-      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
-      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
-      <span class="bulb b-r"></span><span class="bulb b-y"></span><span class="bulb b-g"></span><span class="bulb b-b"></span>
-    </div>
-
+  <div class="topbar">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="11" fill="#ff9274"/><path d="M4 10l5 13h4l3-7 3 7h4l5-13h-5l-2.5 7-3-7h-3l-3 7L9 10Z" fill="#28141b"/></svg>Watcher</div>
+    <span id="connection"></span>
+    <button hidden id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 6"/></svg></button>
+  </div>
+  <section id="radar" class="hero" hidden>
+    <svg viewBox="0 0 226 142" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#5735a4"/><stop offset=".58" stop-color="#be639e"/><stop offset="1" stop-color="#ff9875"/></linearGradient>
+        <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset="1" stop-color="#ff8569"/></linearGradient>
+        <linearGradient id="beam"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+      </defs>
+      <path fill="url(#dusk)" d="M0 0h226v142H0z"/>
+      <circle cx="146" cy="72" r="44" fill="url(#sun)"/>
+      <g fill="none" stroke="#ffe0cc" stroke-width=".8" opacity=".48">
+        <circle cx="146" cy="72" r="54"/><circle cx="146" cy="72" r="70"/><circle cx="146" cy="72" r="91"/>
+        <path d="M38 72h188M146 0v142" stroke-dasharray="2 5"/>
+      </g>
+      <path class="beam" d="M146 72L146 -10A82 82 0 0 1 207 17Z" fill="url(#beam)"/>
+      <g fill="#fff5ec"><path d="M80 21l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM199 12l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+        <circle cx="116" cy="10" r="1.5"/><circle cx="208" cy="59" r="2"/><circle cx="57" cy="57" r="2"/></g>
+      <path fill="#713e86" d="M0 96L70 85l18 11 19-9 13 10 16-6 28 9 30-10 15 3 17-11v60H0Z"/>
+      <path fill="#432b71" d="M0 105h72V93l9-10 9 10v12h6V84l7-6 7 6v20h19v10h45v-8h8V94l9-10 9 10v11h5V78l9-12 9 12v32h3v32H0Z"/>
+      <g stroke="#281e4f" stroke-width="3" fill="#281e4f">
+        <path fill="none" d="M146 41l-26 20 26 18 26-18-26-20v38l-26 19V61l52 37V61l-26 18v38l-26-19 52-37v37l-26 19M120 98l-6 27m58-27 6 27m-32-8v10"/>
+        <circle cx="146" cy="41" r="6"/><circle cx="120" cy="61" r="6"/><circle cx="172" cy="61" r="6"/><circle cx="146" cy="79" r="7"/><circle cx="120" cy="98" r="6"/><circle cx="172" cy="98" r="6"/><circle cx="146" cy="117" r="6"/>
+      </g>
+      <path fill="#241b48" d="M0 112q45-20 100 2t126-5v33H0Z"/>
+      <path stroke="#ffb28e" stroke-width="2.5" d="M80 98v4m5-4v4m16-13v5m5-5v5m84 5v4m21-20v5m6-5v5"/>
+    </svg>
+    <div class="eyebrow">Belgium · 2dehands</div>
+    <strong id="watchCount"></strong>
+    <p id="cadence"></p>
+  </section>
+  <div role="status" id="notice"></div>
+  <main id="view"></main>
+  <div id="editor">
     <header>
       <h1 id="pageTitle">New Watch</h1>
       <p id="pageSubtitle">Only name and search query are required.</p>
@@ -282,17 +161,7 @@
 
     <form id="watchForm" novalidate>
       <div class="card">
-        <div class="section-title">Quick Templates <span class="opt">(optional)</span></div>
-        <div class="preset-row">
-          <button type="button" class="preset-btn" data-preset="pc">PC Part<span>GPU, RAM, CPU bans</span></button>
-          <button type="button" class="preset-btn" data-preset="kitchen">Kitchen / Plates<span>Chips &amp; crack bans</span></button>
-          <button type="button" class="preset-btn" data-preset="furniture">Furniture<span>Damage &amp; parts bans</span></button>
-          <button type="button" class="preset-btn" data-preset="phone">Phone / Tech<span>Broken &amp; box bans</span></button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Basic Search</div>
+        <div class="section-title">Search details</div>
         <div class="field">
           <label for="name">Watch Name <span class="req">*</span></label>
           <input type="text" id="name" placeholder="e.g. RTX GPU, Dinner Plates" maxlength="60" required />
@@ -310,6 +179,16 @@
           <label class="toggle"><input type="checkbox" id="bilingualToggle" /><span class="slider"></span></label>
         </div>
         <button type="button" class="chip" id="applyBilingualBtn" style="display:none; margin-top:8px;"></button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Search presets <span class="opt">(optional)</span></div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="pc">PC Part<span>GPU, RAM, CPU bans</span></button>
+          <button type="button" class="preset-btn" data-preset="kitchen">Kitchen / Plates<span>Chips &amp; crack bans</span></button>
+          <button type="button" class="preset-btn" data-preset="furniture">Furniture<span>Damage &amp; parts bans</span></button>
+          <button type="button" class="preset-btn" data-preset="phone">Phone / Tech<span>Broken &amp; box bans</span></button>
+        </div>
       </div>
 
       <div class="card">
@@ -331,7 +210,7 @@
       <div class="card">
         <div class="section-title">Defects &amp; Keywords <span class="opt">(optional)</span></div>
         <div class="field">
-          <label>Quick-ban defect / junk words</label>
+          <label>Hide ads with these words</label>
           <div class="chips" id="presetChips">
             <button type="button" class="chip" data-word="defect">defect</button>
             <button type="button" class="chip" data-word="kapot">kapot</button>
@@ -343,17 +222,17 @@
           </div>
         </div>
         <div class="field">
-          <label for="excludeKeywords">Extra Banned Words <span class="opt">(comma-separated)</span></label>
+          <label for="excludeKeywords">Other words to exclude <span class="opt">(comma-separated)</span></label>
           <input type="text" id="excludeKeywords" placeholder="e.g. koeler, waterblock, zonder lader" />
         </div>
         <div class="field">
-          <label for="includeKeywords">Must Include Words <span class="opt">(comma-separated)</span></label>
+          <label for="includeKeywords">Include at least one of these words <span class="opt">(comma-separated)</span></label>
           <input type="text" id="includeKeywords" placeholder="e.g. 12gb, wit, nieuw" />
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title">Smart AI Filter <span class="opt">(optional)</span></div>
+        <div class="section-title">AI evaluation <span class="opt">(optional)</span></div>
         <div class="switch-row">
           <div class="switch-label"><strong>Enable Gemini AI Scoring</strong><span>Scores deals &amp; writes summaries</span></div>
           <label class="toggle"><input type="checkbox" id="aiEnabled" /><span class="slider"></span></label>
@@ -371,51 +250,16 @@
     <div id="previewBox"></div>
   </div>
 
-  <nav class="dock">
-    <a href="watches.html">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      Watches
-    </a>
-    <a href="status.html">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-      Status
-    </a>
-    <a href="language.html">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-      Language
-    </a>
-    <a class="active" href="index.html">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-      New
-    </a>
-  </nav>
-
+  <nav id="nav"></nav>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
-
-    (function initSnow() {
-      const c = document.getElementById("snowCanvas");
-      const ctx = c.getContext("2d");
-      let w = c.width = window.innerWidth;
-      let h = c.height = window.innerHeight;
-      const flakes = Array.from({ length: 34 }, (_, i) => ({
-        x: (i * 89) % w, y: (i * 61) % h,
-        r: 1.0 + (i % 4) * 0.55, vy: 0.35 + (i % 3) * 0.25,
-        vx: ((i % 5) - 2) * 0.12, a: 0.2 + (i % 4) * 0.12,
-      }));
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-          f.y += f.vy; f.x += f.vx;
-          if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        }
-        requestAnimationFrame(draw);
+    if (tg) {
+      tg.ready(); tg.expand();
+      if(tg.isVersionAtLeast?.("6.9")) {
+        tg.setHeaderColor("#0e0e19");
+        tg.setBackgroundColor("#0e0e19");
       }
-      draw();
-    })();
+    }
 
     const aiToggle = document.getElementById("aiEnabled");
     const aiPromptWrap = document.getElementById("aiPromptWrap");
@@ -519,17 +363,10 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    function applyEditDataFromHash() {
-      const hash = window.location.hash || "";
-      if (!hash.startsWith("#edit=")) return;
-      try {
-        const b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
-        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-        const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-        const data = JSON.parse(new TextDecoder().decode(bytes));
-        if (!data || !data.name) return;
+    function fillWatch(data) {
+        if (!data?.name) throw Error();
         editOriginalName = data.name;
-        document.getElementById("modeBadge").textContent = "Edit Mode";
+
         document.getElementById("pageTitle").textContent = "Edit Watch";
         document.getElementById("pageSubtitle").textContent = `Editing "${data.name}".`;
         document.getElementById("submitBtn").textContent = "Save Changes";
@@ -556,7 +393,6 @@
           aiPromptWrap.classList.remove("hidden");
           document.getElementById("aiPrompt").value = data.ai_prompt || "";
         }
-      } catch (_e) {}
     }
 
     document.getElementById("preview2dehandsBtn").addEventListener("click", () => {
@@ -590,6 +426,8 @@
         ai_prompt: aiToggle.checked ? document.getElementById("aiPrompt").value.trim() : "",
       };
       const encoded = JSON.stringify(payload);
+      if (new TextEncoder().encode(encoded).length > 4096) return showError("Shorten the keywords or AI prompt.");
+      if (mainLaunch) return sync(payload);
       if (tg && tg.platform && tg.platform !== "unknown" && typeof tg.sendData === "function") {
         tg.sendData(encoded);
         return;
@@ -599,14 +437,299 @@
     }
 
     form.addEventListener("submit", (e) => { e.preventDefault(); submitWatch(); });
-    applyEditDataFromHash();
-
-    if (tg && tg.MainButton) {
-      tg.MainButton.setText(editOriginalName ? "Save Changes" : "Save Watch");
-      tg.MainButton.show();
-      tg.MainButton.onClick(submitWatch);
-      if (tg.platform && tg.platform !== "unknown") document.getElementById("submitBtn").classList.add("hidden");
+    const $ = id => document.getElementById(id);
+    const cloud = location.origin === "https://fred3dd.github.io";
+    const api = cloud ? "https://bgkoovuqbnuamarbkpgk.supabase.co/functions/v1/watcher" : "/api";
+    const mainLaunch = cloud || !!tg?.initData || /^\/app\/?$/.test(location.pathname);
+    let mode="All", state, busy = false, tab = "Home", filter = "", kind="All", activityLimit=30, page=0, savedPage=0;
+    const tabs = ["Home","Watches","Saved","Activity","Settings"];
+    const euros = new Intl.NumberFormat("nl-BE",{style:"currency",currency:"EUR"});
+    function node(tag, text, cls="") {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = text;
+      return el;
     }
+    function button(label, fn, cls="") {
+      const b = node("button",label,cls);
+      b.onclick = fn;
+      return b;
+    }
+    function select(options,value,change) {
+      const el = node("select","");
+      for (const [key,label] of options) el.add(new Option(label,key));
+      el.value = value;
+      el.onchange = () => change(el.value);
+      return el;
+    }
+    async function sync(payload, background=false) {
+      if (busy) return;
+      busy = true;
+      if(!background) $("notice").textContent = payload ? "Saving…" : "Loading…";
+      try {
+        if (!tg?.initData) throw Error("Open this page through Telegram’s Launch app button.");
+        if(cloud && payload) throw Error("This view is read-only. Manage watches in the bot chat.");
+        const res = await fetch(api, {redirect:"error",method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({initData:tg.initData,payload,page,savedPage}),signal:window.AbortSignal?.timeout?.(15000)});
+        if (res.status===401 || res.status===403) { $("radar").hidden=true; state=null; $("view").replaceChildren(); $("nav").replaceChildren(); $("editor").hidden=true; }
+        if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
+        if (cloud && res.status===403) throw Error("No synced data for this Telegram account. Open with the bot owner's account.");
+        if (cloud && res.status===503) throw Error("Check the watcher function secrets in Supabase.");
+        if (res.status===403) throw Error("Send /start in chat and wait for approval.");
+        if (!res.ok) throw Error();
+        const next=await res.json();
+        if (!Array.isArray(next.favorites)) throw Error("Update the watcher server to enable this version.");
+        // Older desktop servers may still include historical or removed searches.
+        const enabled=new Set(next.watches.filter(w=>w.enabled).map(w=>w.name));
+        next.matches=next.matches.filter(m=>enabled.has(m.watch_name));
+        if(page && !next.matches.length && !next.more) {
+          page=0;
+          busy=false;
+          return sync(undefined,background);
+        }
+        if(cloud) next.readOnly=true;
+        state=next;
+        if (state.saved) tab = "Watches";
+        if(!background || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
+        render();
+        if(!background && payload?.action!=="save_offer") window.scrollTo(0,0);
+      } catch(e) {
+        $("notice").textContent = e.constructor===Error && e.message ? e.message :
+          "Can’t reach the watcher. Check the server and refresh before retrying.";
+        $("connection").textContent = "Offline";
+        $("connection").setAttribute("data-off","true");
+      } finally { busy = false; }
+    }
+    function editor(watch) {
+      if(busy) return;
+      window.scrollTo(0,0);
+      form.reset();
+      selectedChips.clear();
+      document.querySelectorAll(".chip.active").forEach(c=>c.classList.remove("active"));
+      aiPromptWrap.classList.add("hidden");
+      errorBox.style.display="none";
+      editOriginalName=null;
+      $("pageTitle").textContent="New watch";
+      $("pageSubtitle").textContent="Start with a name and a search term.";
+      $("submitBtn").textContent="Save watch";
+      if (watch) fillWatch(watch);
+      updateBilingualSuggestion();
+      tab="+ New";
+      render();
+    }
+    const paths = {
+      Home:"M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
+      Watches:"M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+      Saved:"M5 3h14v18l-7-5-7 5z",
+      Activity:"M2 12h5l3-9 4 18 3-9h5",
+      Settings:"M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M13 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"
+    };
+    function icon(name,filled=false) {
+      const ns="http://www.w3.org/2000/svg";
+      const svg=document.createElementNS(ns,"svg"), path=document.createElementNS(ns,"path");
+      svg.setAttribute("viewBox","0 0 24 24");
+      svg.setAttribute("aria-hidden","true");
+      path.setAttribute("d",paths[name]);
+      path.setAttribute("fill",filled?"currentColor":"none");
+      svg.append(path);
+      return svg;
+    }
+    const stamp = date=>new Date(date).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    function safeUrl(raw,photo=false) {
+      if(!raw) return;
+      try {
+        const url=new URL(raw,"https://www.2dehands.be");
+        if(url.protocol!=="https:") return;
+        if(/(^|\.)(2dehands|2ememain)\.be$/.test(url.hostname) ||
+           (photo && /(^|\.)(marktplaats\.nl|marktplaats\.net|mpcdn\.nl|2dehands\.com)$/.test(url.hostname))) return url.href;
+      } catch {}
+    }
+    function offer(m) {
+      const item=node("article","","card offer");
+      const photo=safeUrl(m.image_url,true), url=safeUrl(m.url);
+      const top=node("div","","offer-top");
+      const drop=m.status==="price_drop" && m.previous_price_cents>m.price_cents;
+      if(drop) item.className+=" drop";
+      function fallback(){
+        const tile=node("div","","fallback"); tile.append(icon("Watches"));return tile;
+      }
+      if(photo){
+        const img=node("img","");
+        img.loading="lazy"; img.alt=m.title; img.referrerPolicy="no-referrer";
+        img.onerror=()=>img.replaceWith(fallback()); img.src=photo; top.append(img);
+      }
+      if(!photo) top.append(fallback());
+      const info=node("div","","info");
+      info.append(node("small",(drop?"Price drop \u00b7 ":"")+m.watch_name),node("h2",m.title));
+      const price=m.price_cents==null?({BID:"Bidding",FREE:"Free",NOTK:"Negotiable"}[m.price_type]||"See listing"):euros.format(m.price_cents/100);
+      info.append(node("strong",price));
+      if(m.status==="price_drop" && m.previous_price_cents>m.price_cents) info.append(node("del",euros.format(m.previous_price_cents/100)));
+      info.append(node("p",[m.location,stamp(m.matched_at)].filter(Boolean).join(" · ")));
+      top.append(info); item.append(top);
+      if(m.ai_score!=null || m.ai_summary){
+        const ai=node("div","","evaluation");
+        ai.append(node("b",m.ai_score!=null?"AI score "+m.ai_score+"/10":"AI assessment"));
+        if(m.ai_summary) ai.append(node("div",m.ai_summary));
+        item.append(ai);
+      }
+      const controls=node("div","","controls");
+      if(url) controls.append(button("View listing ↗",()=>tg.openLink(url),"primary"));
+      const save=button(m.saved_at?"Saved":"Save",()=>sync({action:"save_offer",watch_name:m.watch_name,item_id:m.item_id,enabled:!m.saved_at}),m.saved_at?"selected":"");
+      save.prepend(icon("Saved",!!m.saved_at));
+      save.setAttribute("aria-pressed",String(!!m.saved_at));
+      if(!state.readOnly) controls.append(save);
+      item.append(controls);
+      return item;
+    }
+    function changePage(next,saved){
+      if(busy) return;
+      if(saved) savedPage=next; else page=next;
+      filter="";
+      sync();
+    }
+    function feed(view,saved) {
+      const items=saved?state.favorites:state.matches;
+      const n=saved?savedPage:page;
+      const names=[...new Set(items.map(m=>m.watch_name))];
+      if(!names.includes(filter)) filter="";
+      if(names.length>1) view.append(select([["","All watches on this page"],...names.map(n=>[n,n])],filter,v=>{filter=v;render()}));
+      if(!items.length){
+        const box=node("section","","card empty");
+        box.append(icon(saved?"Saved":"Watches"),node("h2",saved?"Save offers for later":"No new offers yet"),
+          node("p",saved?"Tap Save on an offer to keep it here.":"The first scan records existing ads. New matches and price drops will appear here."));
+        if(state.readOnly) {
+          box.replaceChildren(node("h2",saved?"No saved offers":"No matching listings"),
+            node("p",saved?"Saved offers will appear here.":"Manage your watches in the bot chat."));
+        } else if(!saved && !state.watches.length) box.append(button("Create a watch",()=>editor(),"primary"));
+        else if(!saved && !state.watches.some(w=>w.enabled)){
+          box.replaceChildren(icon("Watches"),node("h2","All watches are paused"),node("p","Resume a search in Watches to show its offers."));
+        }
+        view.append(box);
+      }
+      const visible=items.filter(m=>!filter||filter===m.watch_name);
+      if(!saved && items.length){
+        const modes=node("div","","filters");
+        for (const label of ["All","Price drops","AI 8+"]) {
+          const btn=button(label,()=>{mode=label;render()},label===mode?"primary":"");
+          btn.setAttribute("aria-pressed",String(mode===label));
+          modes.append(btn);
+        }
+        view.append(modes);
+      }
+      const filtered=visible.filter(m=>saved || mode==="All" ||
+        (mode==="Price drops" ? m.status==="price_drop" && m.previous_price_cents>m.price_cents : m.ai_score>=8));
+      if(items.length && !filtered.length) view.append(node("p","No offers on this page match that filter.","card"));
+      for(const m of filtered) view.append(offer(m));
+      if(n) view.append(button("← Newer",()=>changePage(n-1,saved)));
+      if(saved?state.moreSaved:state.more) view.append(button("Older →",()=>changePage(n+1,saved)));
+    }
+    function timeline(view){
+      const kinds=["All","Offers","Checks","Replies"];
+      const category=k=>k==="Bot reply"?"Replies":["New offer","Price drop"].includes(k)?"Offers":"Checks";
+      const filters=node("div","","filters");
+      for(const k of kinds) filters.append(button(k,()=>{kind=k;activityLimit=30;render()},kind===k?"primary":""));
+      view.append(filters);
+      const entries=state.activity.filter(e=>kind==="All"||category(e.kind)===kind);
+      if(!entries.length) view.append(node("p","No activity here yet. New checks, price changes and bot replies will appear as they happen."));
+      for(const e of entries.slice(0,activityLimit)){
+        const line=node("article","","event");
+        line.setAttribute("data-kind",category(e.kind));
+        line.append(node("small",e.kind),node("time",stamp(e.created)),node("p",e.message));
+        view.append(line);
+      }
+      if(entries.length>activityLimit) view.append(button("Show older activity",()=>{activityLimit+=30;render()}));
+    }
+    function render() {
+      const view=$("view");
+      view.replaceChildren();
+      $("editor").hidden=tab!=="+ New";
+      $("nav").replaceChildren(...tabs.map(t=>{
+        const current=t===tab || (tab==="+ New" && t==="Watches");
+        const b=button(t,()=>{
+          if(busy) return;
+          $("notice").textContent="";
+          filter=""; tab=t; render(); window.scrollTo(0,0);
+        },current?"current":"");
+        if(current) b.setAttribute("aria-current","page");
+        b.prepend(icon(t));
+        return b;
+      }));
+      $("connection").textContent=state.globalPaused?"System paused":state.paused?"Paused":state.checking?"Checking…":"Connected";
+      $("connection").setAttribute("data-off",String(!!(state.globalPaused||state.paused)));
+      $("radar").hidden=tab!=="Home";
+      const count=state.watches.filter(w=>w.enabled).length;
+      $("watchCount").textContent=state.globalPaused||state.paused?"Paused":count+" active watch"+(count===1?"":"es");
+      $("cadence").textContent=state.globalPaused||state.paused?"Checks on hold":!count?"Add a search to begin":state.checking?"Checking listings now":"Every "+state.interval+" min";
+      if(tab==="+ New") return;
+      const heading=node("div","","heading");
+      heading.append(node("h1",tab==="Home"?"Latest offers":tab));
+      if(state.readOnly){
+        $("connection").textContent="Read-only";
+        view.append(node("small","Last change · "+new Date(state.updated_at).toLocaleString()));
+      } else if(["Home","Watches"].includes(tab)) heading.append(button("+ Watch",()=>editor(),"primary"));
+      view.append(heading);
+      if(tab==="Home"||tab==="Saved") feed(view,tab==="Saved");
+      else if(tab==="Activity") timeline(view);
+      else if(tab==="Watches") {
+        const scan=node("div","","scanline");
+        scan.append(node("p","Checks every "+state.interval+" min"),button("Check now",()=>sync({action:"check_now"})));
+        if(state.readOnly) scan.replaceChildren(node("p","Manage watches in the bot chat."));
+        view.append(scan);
+        if(!state.readOnly && !state.watches.length) view.append(node("p","Tap + Watch to start watching a search."));
+        for(const w of state.watches){
+          const item=node("article","","card watch"+(w.enabled?" activeWatch":""));
+          const actions=node("div","","watch-actions");
+          const run=action=>sync({action,name:w.name});
+          item.append(node("small",w.enabled?"Enabled":"Paused"),node("h2",w.name),
+            node("p",[w.query,w.max_price!=null?"Up to "+euros.format(w.max_price):"",w.postcode].filter(Boolean).join(" · ")),
+            actions);
+          if(!state.readOnly) actions.append(button("Edit",()=>editor(w)),button(w.enabled?"Pause":"Resume",()=>run("toggle_watch")),
+            button("Check",()=>w.enabled?run("check_watch"):alert("Resume this watch before checking.")),button("Delete",()=>{if(confirm("Delete "+w.name+"?"))run("delete_watch")},"danger"));
+          view.append(item);
+        }
+      } else {
+        const field=(title,control)=>{const label=node("label",title,"card");label.append(control);view.append(label)};
+        if(typeof tg.addToHomeScreen==="function" && tg.isVersionAtLeast?.("8.0")){
+          view.append(button("Add to home screen",()=>tg.addToHomeScreen()));
+        }
+        if(state.readOnly){
+          for(const [label,value] of [
+            ["New offers",state.alerts?"Feed and Telegram alerts":"Feed only"],
+            ["Monitoring",state.paused||state.globalPaused?"Paused":"Enabled"],
+            ["Quiet hours",state.quiet],["Language",state.language]
+          ]) view.append(node("p",label+" · "+value,"card"));
+          return;
+        }
+        field("New offers",select([["yes","Feed and Telegram alerts"],["no","Feed only"]],state.alerts?"yes":"no",
+          v=>sync({action:"set_alerts",enabled:v==="yes"})));
+        field("Monitoring",button(state.paused?"Resume watches":"Pause watches",()=>sync({action:state.paused?"resume_user":"pause_user"})));
+        const hours=[...new Set(["off","22:00-07:00","23:00-07:30","00:00-08:00",state.quiet])];
+        field("Quiet hours · server time",select(hours.map(h=>[h,h]),state.quiet,quiet=>sync({action:"set_quiet",quiet})));
+        field("Alert language",select([["en","English"],["nl","Nederlands"],["fr","Français"],["ru","Русский"]],state.language,language=>sync({action:"set_language",language})));
+      }
+    }
+    if(mainLaunch){
+      $("editor").hidden=true;
+      $("refresh").hidden=false;
+      $("refresh").onclick=()=>{if(!busy){page=savedPage=0;sync()}};
+      function refreshFeed(){
+        if(!document.hidden && state && ["Home","Activity"].includes(tab) && !page &&
+           window.scrollY<10 && document.activeElement?.tagName!=="SELECT") sync(undefined,true);
+      }
+      document.addEventListener("visibilitychange",refreshFeed);
+      setInterval(refreshFeed,60000);
+      sync();
+    } else {
+      $("connection").textContent="Search";
+      const encoded=new URLSearchParams(location.hash.slice(1)).get("edit");
+      if(encoded) {
+        try {
+          const b64=encoded.replace(/-/g,"+").replace(/_/g,"/");
+          fillWatch(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))));
+        } catch {showError("Reopen the editor from /edit.");$("submitBtn").disabled=true;}
+      }
+    }
+
   </script>
 </body>
 </html>

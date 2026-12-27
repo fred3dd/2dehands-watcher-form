@@ -439,7 +439,7 @@
     form.addEventListener("submit", (e) => { e.preventDefault(); submitWatch(); });
     const $ = id => document.getElementById(id);
     const cloud = location.origin === "https://fred3dd.github.io";
-    const api = cloud ? "https://bgkoovuqbnuamarbkpgk.supabase.co/functions/v1/watcher" : "/api";
+    const api = cloud ? "https://bgkoovuqbnuamarbkpgk.supabase.co/functions/v1/dynamic-processor" : "/api";
     const mainLaunch = cloud || !!tg?.initData || /^\/app\/?$/.test(location.pathname);
     let mode="All", state, busy = false, tab = "Home", filter = "", kind="All", activityLimit=30, page=0, savedPage=0;
     const tabs = ["Home","Watches","Saved","Activity","Settings"];
@@ -475,7 +475,7 @@
         stage="response";
         if (res.status===401 || res.status===403) { $("radar").hidden=true; state=null; $("view").replaceChildren(); $("nav").replaceChildren(); $("editor").hidden=true; }
         if (cloud && res.status===401) throw Error("401 - Telegram sign-in failed. Reopen the app. If it persists, check the bot ID and watcher JWT setting.");
-        if (cloud && res.status===404) throw Error("404 - Supabase could not find the watcher function. Check its deployed name.");
+        if (cloud && res.status===404) throw Error("404 - Check the Supabase endpoint URL. Expected /functions/v1/dynamic-processor.");
         if (cloud && res.status===502) throw Error("502 - Supabase could not read watcher_state. Check the function logs.");
         if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
         if (cloud && res.status===403) throw Error("No synced data for this Telegram account. Open with the bot owner's account.");

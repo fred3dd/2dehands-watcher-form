@@ -465,20 +465,25 @@
     async function sync(payload, background=false) {
       if (busy) return;
       busy = true;
+      let stage="connection";
       if(!background) $("notice").textContent = payload ? "Saving…" : "Loading…";
       try {
         if (!tg?.initData) throw Error("Open this page through Telegram’s Launch app button.");
         if(cloud && payload) throw Error("This view is read-only. Manage watches in the bot chat.");
-        const res = await fetch(api, {redirect:"error",method:"POST", headers:{"Content-Type":"application/json"},
+        const res = await fetch(api, {redirect:"error",method:"POST", headers:{"Content-Type":cloud?"text/plain;charset=UTF-8":"application/json"},
           body:JSON.stringify({initData:tg.initData,payload,page,savedPage}),signal:window.AbortSignal?.timeout?.(15000)});
+        stage="response";
         if (res.status===401 || res.status===403) { $("radar").hidden=true; state=null; $("view").replaceChildren(); $("nav").replaceChildren(); $("editor").hidden=true; }
+        if (cloud && res.status===401) throw Error("401 - Telegram sign-in failed. Reopen the app. If it persists, check the bot ID and watcher JWT setting.");
+        if (cloud && res.status===404) throw Error("404 - Supabase could not find the watcher function. Check its deployed name.");
+        if (cloud && res.status===502) throw Error("502 - Supabase could not read watcher_state. Check the function logs.");
         if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
         if (cloud && res.status===403) throw Error("No synced data for this Telegram account. Open with the bot owner's account.");
         if (cloud && res.status===503) throw Error("Check the watcher function secrets in Supabase.");
         if (res.status===403) throw Error("Send /start in chat and wait for approval.");
-        if (!res.ok) throw Error();
+        if (!res.ok) throw Error("Watcher returned HTTP "+res.status+".");
         const next=await res.json();
-        if (!Array.isArray(next.favorites)) throw Error("Update the watcher server to enable this version.");
+        if (!["favorites","matches","watches","activity"].every(k=>Array.isArray(next?.[k]))) throw Error("Update the watcher server to enable this version.");
         // Older desktop servers may still include historical or removed searches.
         const enabled=new Set(next.watches.filter(w=>w.enabled).map(w=>w.name));
         next.matches=next.matches.filter(m=>enabled.has(m.watch_name));
@@ -491,11 +496,16 @@
         state=next;
         if (state.saved) tab = "Watches";
         if(!background || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
+        stage="display";
         render();
         if(!background && payload?.action!=="save_offer") window.scrollTo(0,0);
       } catch(e) {
-        $("notice").textContent = e.constructor===Error && e.message ? e.message :
-          "Can’t reach the watcher. Check the server and refresh before retrying.";
+        $("notice").textContent = stage==="display" ? "Data received, but the "+tab+" tab could not be displayed." :
+          e.name==="TimeoutError" ? "Watcher timed out after 15 seconds. Tap refresh." :
+          e.constructor===Error && e.message ? e.message :
+          stage==="response" ? "Watcher returned an unreadable response." :
+          cloud ? "No readable response from Supabase. Check watcher invocations for this time." :
+          "Can't reach the watcher. Check the server and refresh before retrying.";
         $("connection").textContent = "Offline";
         $("connection").setAttribute("data-off","true");
       } finally { busy = false; }

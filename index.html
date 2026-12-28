@@ -210,7 +210,7 @@
     }
     [data-drift]::before{
       z-index:1;content:"";position:absolute;pointer-events:none;top:-11px;left:4px;right:4px;height:14px;
-      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath fill='%23b3d9ef' d='M0 13Q1 8 13 8L110 9Q118 8 120 13Q105 11 96 13T66 12Q42 11 24 13T0 13Z'/%3E%3Cpath fill='%23f5fcff' d='M0 12Q2 7 12 7Q18 0 27 4Q36 1 42 6Q48 6 51 9Q65 10 75 7Q84 4 91 8Q97 5 104 8Q117 7 120 12Q102 10 93 11T67 11Q46 10 28 11T0 12Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath fill='%23b3d9ef' d='M0 11Q12 8 29 9L111 9Q118 9 120 11Q110 11 102 13Q94 14 82 12T54 12Q42 14 34 13T16 12Q7 13 0 11Z'/%3E%3Cpath fill='%23f5fcff' d='M0 12Q2 7 12 7Q18 0 27 4Q36 1 42 6Q48 6 51 9Q65 10 75 7Q84 4 91 8Q97 5 104 8Q117 7 120 12Q102 10 93 11T67 11Q46 10 28 11T0 12Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
       transform-origin:bottom;transform:scale(var(--flip,1),var(--depth,.55));filter:drop-shadow(0 1px 1px #0c264533)
     }
     [data-drift="right"]{--flip:-1}
@@ -228,6 +228,30 @@
     html[data-still] .flurry{display:none}
     html[data-still] [data-drift]::before{display:none}
     @media(max-width:365px){.hero{min-height:126px}.hero strong{font-size:20px}.watch-actions{gap:4px}}
+    /* Anchor the unscaled baseline at the outside of each border. */
+    html body [data-drift]::before{
+      top:auto!important;bottom:calc(100% + var(--rim,1px));
+      transform-origin:50% 100%;
+      transform:translateY(calc(3px * var(--depth,0))) scale(var(--flip,1),var(--depth,0));
+      transition:transform .28s linear
+    }
+    #radar,.brand-icon,.snow-field,.watch-picker,.toggle{--rim:0px}
+    nav button{--rim:7px}
+    [data-drift][data-bare]::before{transition:none}
+    .draft-box{margin-top:20px}
+    .draft-box textarea{min-height:84px}
+    .draft-box button,.compare-bar button{margin-top:15px;width:100%}
+    .member-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+    .member-row div{flex:1;min-width:105px}
+    .member-row button{padding-inline:10px}
+    .watch-actions{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:15px}
+    .compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:9px}
+    .compare-grid h2{font-size:14px}
+    .compare-grid strong{color:var(--mint)}
+    .compare-choice{margin-top:14px;width:100%}
+    .compare-choice[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+    html[data-theme="night"] .valley{background:linear-gradient(#0b1c33,#194763 50%,#091d33)}
+    html[data-theme="night"] .valley svg,html[data-theme="night"] .flurry{display:none}
   </style>
 </head>
 <body>
@@ -357,6 +381,12 @@
 
     <div id="errorBox" class="error"></div>
 
+    <div class="card draft-box" id="draftBox" hidden>
+      <label for="draftPrompt">Describe your watch</label>
+      <span class="snow-field" data-snow-key="draft-request"><textarea id="draftPrompt" maxlength="500" placeholder="RTX 4070 under €350 near 2000 Antwerp, within 30 km. Skip broken cards and empty boxes."></textarea></span>
+      <p>Gemini receives this description. Review the fields below before saving.</p>
+      <button id="draftBtn" class="primary" type="button">Fill in with AI</button>
+    </div>
     <form id="watchForm" novalidate>
       <div class="card">
         <div class="section-title">Search details</div>
@@ -463,12 +493,13 @@
     const winter = (() => {
       const canvas=document.getElementById("snowfall"), ctx=canvas.getContext("2d");
       const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-      const selector="button,.brand-icon,#radar,.offer,.watch-picker,.snow-field,.toggle,.watch,.empty,#watchForm>.card,label.card";
+      const selector="button,.brand-icon,#radar,.offer,.watch-picker,.snow-field,.toggle,.watch,.empty,.draft-box,#watchForm>.card,label.card";
       const visible=new Set(), cleared=new Map();
       const rand=Math.random;
       let enabled=true, frame=0, last=0, lastDepth=0, width=0, height=0, flakes=[];
       try {enabled=localStorage.getItem("watcher-snow")!=="off"} catch {}
-      const active=()=>enabled && !motion.matches;
+      try {document.documentElement.dataset.theme=localStorage.getItem("watcher-theme")||"winter"} catch {}
+      const active=()=>enabled && !motion.matches && document.documentElement.dataset?.theme!=="night";
       const observer=typeof IntersectionObserver==="function" ? new IntersectionObserver(entries=>{
         for(const entry of entries){
           if(entry.isIntersecting && entry.target.isConnected) visible.add(entry.target);
@@ -488,6 +519,8 @@
       function depth(b,now){
         const age=(now-Number(b.dataset.since))/1000;
         const d=Math.min(1,Math.max(0,(age-.65)/19))*Number(b.dataset.limit);
+        if(d===0) b.dataset.bare="";
+        else delete b.dataset.bare;
         b.style.setProperty("--depth",d.toFixed(3));
       }
       function decorate(){
@@ -580,7 +613,11 @@
       document.addEventListener("visibilitychange",update);
       motion.addEventListener?.("change",update);
       update();
-      return {decorate,enabled:()=>enabled,toggle(){
+      return {decorate,enabled:()=>enabled,theme(value){
+        document.documentElement.dataset.theme=value;
+        try {localStorage.setItem("watcher-theme",value)} catch {}
+        update();
+      },toggle(){
         enabled=!enabled;
         try {localStorage.setItem("watcher-snow",enabled?"on":"off")} catch {}
         update();
@@ -789,7 +826,7 @@
       return el;
     }
     let pendingId=null;
-    const pendingKey="watcher-pending-"+tg?.initDataUnsafe?.user?.id;
+    const pendingKey="watcher-v5-pending-"+tg?.initDataUnsafe?.user?.id;
     if(cloud) try { pendingId=sessionStorage.getItem(pendingKey); } catch {}
     function remember(id) {
       pendingId=id;
@@ -801,7 +838,7 @@
         if(pendingId) throw Error("Tap refresh to check your previous change first.");
         remember(crypto.randomUUID());
       }
-      const deadline=Date.now()+24000;
+      const deadline=Date.now()+(payload?.action==="draft_watch"?48000:30000);
       for(;;){
         const res=await fetch(api,{redirect:"error",method:"POST",
           headers:{"Content-Type":cloud?"text/plain;charset=UTF-8":"application/json"},
@@ -809,14 +846,14 @@
           signal:window.AbortSignal?.timeout?.(15000)});
         if(!cloud || !pendingId) return res;
         if(res.status!==202){
-          if([400,409,410,413].includes(res.status)) remember(null);
+          if([400,401,403,409,410,413].includes(res.status)) remember(null);
           if(res.status===410) throw Error("Change not found. Refresh and verify before retrying.");
           if(res.status===409) throw Error("Bot update required. Refresh to see the latest snapshot.");
           return res;
         }
         payload=undefined;
         if(Date.now()>deadline) throw Error("Still waiting for the bot. Tap refresh to check your change.");
-        $("notice").textContent="Waiting for Watcher to confirm…";
+        $("notice").textContent="Waiting for Watcher to confirm...";
         await new Promise(resolve=>setTimeout(resolve,1500));
       }
     }
@@ -824,7 +861,7 @@
       if (busy) return;
       busy = true;
       let stage="connection";
-      if(!background) $("notice").textContent = payload ? "Saving…" : "Loading…";
+      if(!background) $("notice").textContent = payload?.action==="draft_watch" ? "Creating your draft..." : payload ? "Saving…" : "Loading…";
       try {
         if (!tg?.initData) throw Error("Open this page through Telegram’s Launch app button.");
         if(payload || pendingId) document.body.dataset.saving="true";
@@ -835,8 +872,8 @@
         if (cloud && res.status===404) throw Error("404 - Check the Supabase endpoint URL. Expected /functions/v1/dynamic-processor.");
         if (cloud && res.status===502) throw Error("502 - Database request failed. Tap refresh to check the latest state.");
         if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
-        if (cloud && res.status===403) throw Error("No synced data for this Telegram account. Open with the bot owner's account.");
-        if (cloud && res.status===503) throw Error("Check the watcher function secrets in Supabase.");
+        if (cloud && res.status===403) throw Error("Send /start in a private chat with the bot. After approval, wait up to 30 seconds and refresh.");
+        if (cloud && res.status===503) throw Error("Sync is unavailable. Check the Kerit worker and Supabase settings.");
         if (res.status===403) throw Error("Send /start in chat and wait for approval.");
         if (!res.ok) throw Error("Watcher returned HTTP "+res.status+".");
         const next=await res.json();
@@ -853,6 +890,10 @@
         if(cloud && pendingId) remember(null);
         state=next;
         if (state.saved) tab = "Watches";
+        if (state.draft) {
+          prepareDraft(state.draft);
+          delete state.draft;
+        }
         if(!background || state.message || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
         stage="display";
         render();
@@ -873,7 +914,26 @@
           setTimeout(()=>{if(pendingId && !busy && !document.hidden) sync(undefined,true)},10000);
       }
     }
-    function editor(watch) {
+    function prepareDraft(data){
+      form.reset();
+      selectedChips.clear();
+      document.querySelectorAll(".chip.active").forEach(c=>c.classList.remove("active"));
+      aiPromptWrap.classList.add("hidden");
+      fillWatch(data);
+      editOriginalName=null;
+      $("pageTitle").textContent="Review new watch";
+      $("pageSubtitle").textContent="Adjust the details before saving.";
+      $("submitBtn").textContent="Save watch";
+      tab="+ New";
+      updateBilingualSuggestion();
+    }
+    $("draftBtn").onclick=()=>{
+      const prompt=$("draftPrompt").value.trim();
+      if(!prompt){$("draftPrompt").focus();return}
+      if(($("name").value || queryInput.value) && !confirm("Replace the current form with a new draft?")) return;
+      sync({action:"draft_watch",prompt});
+    };
+    function editor(watch,duplicate=false) {
       if(busy) return;
       window.scrollTo(0,0);
       form.reset();
@@ -885,7 +945,9 @@
       $("pageTitle").textContent="New watch";
       $("pageSubtitle").textContent="Start with a name and a search term.";
       $("submitBtn").textContent="Save watch";
-      if (watch) fillWatch(watch);
+      $("draftPrompt").value="";
+      if(duplicate) prepareDraft({...watch,name:watch.name.slice(0,53)+" (copy)"});
+      else if (watch) fillWatch(watch);
       updateBilingualSuggestion();
       tab="+ New";
       render();
@@ -962,6 +1024,29 @@
       filter="";
       sync();
     }
+    const comparing=new Set();
+    const offerKey=m=>JSON.stringify([m.watch_name,m.item_id]);
+    function comparison(view,items){
+      const chosen=items.filter(m=>comparing.has(offerKey(m)));
+      comparing.clear();
+      chosen.forEach(m=>comparing.add(offerKey(m)));
+      const panel=node("section","","card compare-bar");
+      panel.append(node("p",chosen.length<2?"Choose two or three saved offers to compare.":"Comparing "+chosen.length+" saved offers"));
+      if(chosen.length>=2){
+        const grid=node("div","","compare-grid");
+        for(const m of chosen){
+          const col=node("div","");
+          col.append(node("h2",m.title),node("strong",m.price_cents==null?"Unpriced":euros.format(m.price_cents/100)),
+            node("p",m.location||"Location unknown"),node("p",m.ai_score==null?"Unscored":"AI "+m.ai_score+"/10"));
+          const url=safeUrl(m.url);
+          if(url && tg) col.append(button("Open",()=>tg.openLink(url)));
+          grid.append(col);
+        }
+        panel.append(grid);
+      }
+      if(chosen.length) panel.append(button("Clear comparison",()=>{comparing.clear();render()}));
+      view.append(panel);
+    }
     function feed(view,saved) {
       const items=saved?state.favorites:state.matches;
       const n=saved?savedPage:page;
@@ -1002,7 +1087,21 @@
       const filtered=visible.filter(m=>saved || mode==="All" ||
         (mode==="Price drops" ? m.status==="price_drop" && m.previous_price_cents>m.price_cents : m.ai_score>=8));
       if(items.length && !filtered.length) view.append(node("p","No offers on this page match that filter.","card"));
-      for(const m of filtered) view.append(offer(m));
+      if(saved && items.length>=2) comparison(view,items);
+      for(const m of filtered){
+        const card=offer(m);
+        if(saved && items.length>=2){
+          const key=offerKey(m), picked=comparing.has(key);
+          const btn=button(picked?"Remove from comparison":"Compare",()=>{
+            if(picked) comparing.delete(key);else if(comparing.size<3) comparing.add(key);
+            render();
+          },"compare-choice");
+          btn.disabled=!picked && comparing.size>=3;
+          btn.setAttribute("aria-pressed",String(picked));
+          card.append(btn);
+        }
+        view.append(card);
+      }
       if(n) view.append(button("← Newer",()=>changePage(n-1,saved)));
       if(saved?state.moreSaved:state.more) view.append(button("Older →",()=>changePage(n+1,saved)));
     }
@@ -1040,6 +1139,7 @@
       if(changedResults) view.classList.add("enter-results");
       view.replaceChildren();
       $("editor").hidden=tab!=="+ New";
+      $("draftBox").hidden=tab!=="+ New" || !state.aiDraft || !!editOriginalName;
       $("nav").replaceChildren(...tabs.map(t=>{
         const current=t===tab || (tab==="+ New" && t==="Watches");
         const b=button(t,()=>{
@@ -1103,7 +1203,7 @@
           item.append(node("small",w.enabled?"Enabled":"Paused"),node("h2",w.name),
             node("p",[w.query,w.max_price!=null?"Up to "+euros.format(w.max_price):"",w.postcode].filter(Boolean).join(" · ")),
             actions);
-          if(!state.readOnly) actions.append(button("Edit",()=>editor(w)),button(w.enabled?"Pause":"Resume",()=>run("toggle_watch")),
+          if(!state.readOnly) actions.append(button("Edit",()=>editor(w)),button("Duplicate",()=>editor(w,true)),button(w.enabled?"Pause":"Resume",()=>run("toggle_watch")),
             button("Check",()=>w.enabled?run("check_watch"):alert("Resume this watch before checking.")),button("Delete",()=>{if(confirm("Delete "+w.name+"?"))run("delete_watch")},"danger"));
           view.append(item);
         }
@@ -1119,9 +1219,11 @@
           } else label.append(control);
           view.append(label);
         };
+        field("Background",select([["winter","Winter village"],["night","Night sky"]],
+          document.documentElement.dataset.theme||"winter", value=>{winter.theme(value);render()}));
         const snow=button(winter.enabled()?"Snow on":"Snow off",()=>{winter.toggle();render()});
         snow.setAttribute("aria-pressed",String(winter.enabled()));
-        field("Winter effects",snow);
+        if(document.documentElement.dataset.theme!=="night") field("Winter effects",snow);
         if(typeof tg?.addToHomeScreen==="function" && tg.isVersionAtLeast?.("8.0")){
           view.append(button("Add to home screen",()=>tg.addToHomeScreen()));
         }
@@ -1133,7 +1235,30 @@
           ]) view.append(node("p",label+" · "+value,"card"));
           return;
         }
-        field("New offers",select([["yes","Feed and Telegram alerts"],["no","Feed only"]],state.alerts?"yes":"no",
+        if(Array.isArray(state.members)){
+          const panel=node("section","","card");
+          panel.append(node("h2","Member access"),node("p","Ask new members to send /start to the bot. Refresh here to see requests."));
+          for(const m of [...state.members].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending"))){
+            const row=node("div","","member-row"), info=node("div","");
+            info.append(node("strong",m.display_name||"Telegram user"),node("p",[m.username?"@"+m.username:"",m.chat_id,m.status].filter(Boolean).join(" · ")));
+            row.append(info);
+            for(const decision of (m.status==="pending"?["approve","block"]:[m.status==="approved"?"block":"approve"])){
+              const text=decision==="approve"?"Approve":"Block";
+              const btn=button(text,()=>{
+                if(confirm(text+" "+m.display_name+" ("+m.chat_id+")?"))
+                  sync({action:"member_access",target:String(m.chat_id),decision,expected:m.status});
+              },decision==="approve"?"primary":"danger");
+              btn.dataset.snowKey=decision+":"+m.chat_id;
+              row.append(btn);
+            }
+            panel.append(row);
+          }
+          view.append(panel);
+        }
+        if(typeof state.daily==="boolean"){
+          field("New offers",select([["instant","Feed and Telegram alerts"],["daily","Daily digest · 09:00 server time"],["feed","Feed only"]],
+            !state.alerts?"feed":state.daily?"daily":"instant",mode=>sync({action:"set_delivery",mode})));
+        } else field("New offers",select([["yes","Feed and Telegram alerts"],["no","Feed only"]],state.alerts?"yes":"no",
           v=>sync({action:"set_alerts",enabled:v==="yes"})));
         field("Monitoring",button(state.paused?"Resume watches":"Pause watches",()=>sync({action:state.paused?"resume_user":"pause_user"})));
         const hours=[...new Set(["off","22:00-07:00","23:00-07:30","00:00-08:00",state.quiet])];

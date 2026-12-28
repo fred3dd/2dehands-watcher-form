@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-intro="trace">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watcher · 2dehands</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>2dehands</title>
   <style>
     :root{color-scheme:dark;--bg:#081523;--card:#1b1b2b;--line:#323246;--text:#f7f6fe;--sub:#afafc9;--violet:#c3b4ff;--hot:#ff9274;--mint:#73e8c1}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,18 +17,17 @@
     p,.helper,.opt,.switch-label span,.preset-btn span{color:var(--sub);font-size:13px}
     small,.section-title,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--violet)}
     button,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:13px;color:var(--text);min-height:44px;background:#28283e}
-    button,select{cursor:pointer;font-size:14px;font-weight:650;padding:9px 14px;transition:transform .16s,background .16s}
-    button:active{transform:scale(.96)}
+    button,select{cursor:pointer;font-size:14px;font-weight:650;padding:9px 14px;transition:transform .15s ease-out}
+    @media(prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.97)}}
     button:focus-visible,select:focus-visible,input:focus,textarea:focus,.toggle:focus-within{outline:2px solid var(--violet);outline-offset:2px}
     svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
     .topbar,.brand,.controls,.filters,.heading,.switch-row,.scanline{display:flex;align-items:center;gap:9px}
-    .topbar{padding:17px 0}
+    .topbar{padding:15px 0;justify-content:center}
     .brand{font-weight:800;font-size:21px;letter-spacing:-1px}
     .brand svg{width:32px;height:32px;stroke:none}
     #connection{margin-left:auto;color:var(--sub);font-size:12px;display:flex;align-items:center;gap:6px}
     #connection:before,.status-dot{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #73e8c177}
     #connection[data-off=true]:before{background:var(--hot);box-shadow:none}
-    #refresh{border-radius:50%;width:40px;height:40px;min-height:40px;padding:8px;display:grid;place-items:center;background:var(--card)}
     .hero{position:relative;overflow:hidden;border-radius:25px;padding:21px 18px;isolation:isolate;background:linear-gradient(112deg,#302354,#5433a1 60%,#9455bc);box-shadow:inset 0 1px 0 #ffffff26}
     .hero svg{position:absolute;inset:0 0 0 auto;width:auto;height:100%;max-width:68%;stroke:none;z-index:-1}
     .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#302354 0%,#302354cc 35%,transparent 69%);z-index:-1}
@@ -135,7 +133,7 @@
     .valley>svg:first-of-type{min-width:760px;left:50%;transform:translateX(-50%)}
     .valley .lights{animation:aurora 19s ease-in-out infinite alternate;transform-origin:center}
     @keyframes aurora{from{transform:translateX(-4%) skewY(-3deg);opacity:.64}to{transform:translateX(4%) skewY(4deg);opacity:1}}
-    html[data-still] .lights{animation:none}
+    html[data-still]:not([data-intro]) .lights{animation:none}
     .valley::after{content:"";position:absolute;inset:0;background:linear-gradient(#1d0b2666,transparent 25%,#2f123936 48%,transparent 73%,#03122570),radial-gradient(ellipse at center,#25132d75,transparent 78%)}
     .valley .bank{width:clamp(115px,26vw,420px);height:54%;top:auto;bottom:0}
     .valley .east{left:auto;right:0;transform:scaleX(-1);height:61%}
@@ -185,7 +183,7 @@
     .watch-picker{margin:29px 0 4px;max-width:100%}
     .watch-picker select{display:block;max-width:100%;margin-top:0}
     .chips{row-gap:14px}
-    .watch-picker[data-drift]::before{left:6px;right:6px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
+    .watch-picker[data-drift]::before{left:6px;right:6px;background-size:100% 100%;background-position:left bottom;background-repeat:repeat-x}
     #radar[data-drift]::before,.offer[data-drift]::before{left:10px;right:10px;height:17px;top:-14px;background-size:50% 100%;background-position:left bottom;background-repeat:repeat-x}
     .brand-icon{display:block;width:32px;height:32px;flex:none}
     .brand-icon svg{display:block}
@@ -216,7 +214,6 @@
     [data-drift="right"]{--flip:-1}
     .snow-fragment{position:fixed;pointer-events:none;z-index:10;background:#f6fcff;border-radius:55% 75% 48% 65%;box-shadow:inset 0 -2px #c2e0f6}
     #snowfall[hidden]{display:none}
-    #refresh[data-drift]::before{left:8px;right:8px;top:-10px}
     nav button[data-drift]::before{top:-15px;left:1px;right:1px}
     nav{background:linear-gradient(165deg,#19374cf7,#0b2034fa);box-shadow:0 12px 32px #020d1dcc,inset 0 1px #bdefff22}
     nav .current{background:linear-gradient(155deg,#30647e,#204660);box-shadow:inset 0 0 0 1px #a9edff30}
@@ -252,7 +249,162 @@
     .compare-choice[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
     html[data-theme="night"] .valley{background:linear-gradient(#0b1c33,#194763 50%,#091d33)}
     html[data-theme="night"] .valley svg,html[data-theme="night"] .flurry{display:none}
-  </style>
+  /* Watcher · 2027 */
+#launch{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+#pull{position:fixed;left:50%;z-index:35;top:calc(10px + env(safe-area-inset-top));padding:9px 16px;border:1px solid #ace7ff66;border-radius:22px;background:#10273a;pointer-events:none;font-size:13px;white-space:nowrap;transform:translate(-50%,-200%)}
+html{overscroll-behavior-y:none}
+.shimmer{border-radius:20px;margin:14px 0;height:145px;background:linear-gradient(105deg,#182339bb 30%,#6590ad66 48%,#182339bb 65%) 100% 0/250% 100%;animation:shimmer 1.4s linear infinite}
+.shimmer:nth-child(2){height:75px}
+@keyframes shimmer{to{background-position:-80% 0}}
+#view .metric{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff17;font-size:14px}
+.metric strong{text-align:right;font-size:14px;color:#cbf1ff}
+#view .admin p,#view .schedule p{margin:9px 0}
+.admin button,.schedule button,.schedule select,.invite{width:100%;margin-top:14px}
+.schedule input[type=time]{width:100%;max-width:100%;min-width:0;padding:9px}
+.schedule .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.schedule label{min-width:0}
+.schedule input[type=checkbox]{min-height:0;width:18px;height:18px;vertical-align:middle;accent-color:#8bdffb}
+.schedule select{max-width:100%}
+.controls{flex-wrap:wrap}
+.controls button{padding-inline:9px;min-width:44px}
+.controls .share{flex:0 0 44px}
+.controls .share svg{margin:0}
+.offer-top{cursor:pointer}
+.offer-top:focus-visible{outline:2px solid #adf}
+.offer .extra{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease,opacity .28s;opacity:0}
+.offer.expanded .extra{grid-template-rows:1fr;opacity:1}
+.extra>div{overflow:hidden;min-height:0}
+.extra p{padding:10px 0 0;white-space:pre-line}
+.offer.expanded h2{display:block;-webkit-line-clamp:unset}
+.offer.expanded img{object-fit:contain}
+.offer-top img{transition:transform .35s}
+.expanded .offer-top img{transform:scale(.94)}
+nav button{font-size:clamp(9px,2.6vw,11px);overflow-wrap:anywhere;line-height:1.15}
+#connection{font-size:11px;text-align:right}
+.stats button{overflow-wrap:anywhere;min-width:0}
+#radar strong{max-width:67%;overflow-wrap:anywhere}
+.empty .parcel{width:92px;height:72px;stroke:none}
+@media(prefers-reduced-motion:reduce){.shimmer{animation:none}.offer .extra,.offer-top img{transition:none}}
+html:not([lang=en]) .watch-actions{grid-template-columns:repeat(auto-fit,minmax(102px,1fr))}
+html:not([lang=en]) .filters{flex-wrap:wrap}
+html:not([lang=en]) .filters button{min-width:max-content}
+html:not([lang=en]) .heading h1{font-size:clamp(20px,5.4vw,27px);overflow-wrap:anywhere}
+html:not([lang=en]) .heading button{white-space:normal;flex-shrink:0;max-width:42%}
+html:not([lang=en]) .stats button{font-size:11px}
+html:not([lang=en]) nav button{hyphens:auto}
+html:not([lang=en]) #watchCount{font-size:clamp(17px,4.7vw,23px)}
+
+html[data-intro=trace] #launch:not([width]){background:#0b152a}
+#pull:empty{display:none}
+.offer-top .info h2:after{content:"";display:inline-block;width:6px;height:6px;border:solid #a6c8dd;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px;transition:transform .28s}
+.expanded .offer-top .info h2:after{transform:rotate(225deg)}
+@media(max-width:370px){.member-row{flex-wrap:wrap}.schedule .row{gap:5px}.schedule input[type=time]{padding-inline:3px}}
+#landscape{position:fixed;inset:0;pointer-events:none;z-index:-2}
+#landscape svg,#themeArt svg,.sample-scene svg{width:100%;height:100%;max-width:none;stroke:none;display:block}
+#themeArt{position:absolute;inset:0;z-index:-1}
+html[data-scene] .valley,html[data-scene] .hero>svg{display:none}
+html[data-scene] .hero:after{background:linear-gradient(90deg,#0b142bea,transparent 95%)}
+html[data-scene] [data-drift]::before{display:none}
+html[data-preview] #landscape svg{display:block}
+html[data-intro] [data-drift]::before,html[data-intro] #snowfall{visibility:hidden}
+body button:not(.chip),body .card,body nav{box-shadow:inset 0 1px 0 #f4fdff38,inset 0 -1px 0 #03102d24,0 5px 16px #09152826}
+body button:not(.chip){background-image:linear-gradient(168deg,#ffffff22,transparent 55%,#c2faff09)}
+.studio label,.studio p{display:block;margin:10px 0}
+.studio select,.studio>button{display:block;width:100%;margin-top:10px}
+.studio .marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:16px}
+.studio .marks button{padding:5px;min-width:0;background:#101d31;border-radius:15px}
+.marks button[aria-pressed=true]{border-color:#b9edff;box-shadow:0 0 0 2px #8ee6ff55}
+.studio .marks svg{width:100%;height:auto;max-width:64px;display:block;margin:auto;stroke:none}
+.studio .marks+p{color:#cbf1ff;font-weight:650;text-align:center}
+.sample-scene{overflow:hidden;border-radius:15px;aspect-ratio:600/260;margin:14px 0}
+.burst{transform-box:fill-box;transform-origin:center;animation:bloom 3.8s ease-out infinite}
+@keyframes bloom{0%{scale:.1;opacity:0}12%{opacity:1}55%,100%{scale:1.13;opacity:0}}
+html[data-intro] .burst{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.burst{animation:none}}
+
+.owner-entry{width:100%;margin-top:22px;border:1px solid #98d9fc45;color:#d4efff}
+.activity-summary time{float:none;display:block;margin:6px 0}
+.activity-summary p{margin:8px 0}
+html[data-typing] #nav{display:none}
+html[data-typing] body{padding-bottom:48vh}
+@media(pointer:coarse){input,textarea,select{font-size:16px}}
+#watchSheet{width:min(96vw,572px);max-height:70dvh;padding:12px 16px calc(22px + env(safe-area-inset-bottom));margin:auto auto 0;background:#102338f7;border:1px solid #a9eaff45;color:#f5fbff;border-radius:26px 26px 0 0;overscroll-behavior:contain}
+#watchSheet::backdrop{background:#040d1c9e;backdrop-filter:blur(4px)}
+#watchSheet .heading{margin-top:6px}
+.watch-option,.watch-trigger{width:100%;text-align:left;overflow-wrap:anywhere;min-height:46px}
+.watch-option{margin-top:8px;background:#1a344b;border-color:#94d8fc22}
+.watch-option[aria-pressed=true]{background:#b6ebff;color:#0a1c30}
+.watch-option[aria-pressed=true]:after{content:"✓";float:right}
+.watch-picker .watch-trigger{padding-right:40px}
+.watch-picker:after{content:"";position:absolute;right:18px;top:calc(50% - 6px);width:8px;height:8px;transform:rotate(45deg);border:solid #d2eafb;border-width:0 1.7px 1.7px 0;pointer-events:none}
+.watch-picker .watch-trigger[data-drift]::before{display:none}
+@media(prefers-reduced-motion:no-preference){#watchSheet[open]{animation:sheetEnter .24s ease-out}}
+@keyframes sheetEnter{from{transform:translateY(25px);opacity:0}to{transform:none;opacity:1}}
+/* The same surfaces stay mounted from their first frame through normal use. */
+:root{--surface:1;--body-alpha:1;--scene-alpha:1;--ink-alpha:1;--glint:0;--veil:0}
+html[data-intro=trace] body{opacity:0}
+html[data-intro=flow] body>:is(.topbar,#serverCard,#radar,#view,#nav,#editor,#notice){opacity:var(--body-alpha)}
+#launch{background:radial-gradient(ellipse at 50% 42%,rgba(31,53,82,var(--veil)),rgba(9,18,35,var(--veil)) 74%,rgba(6,12,24,var(--veil)))}
+body #radar .hero{
+ background:linear-gradient(160deg,rgba(20,44,83,var(--scene-alpha)) 15%,rgba(41,85,136,var(--scene-alpha)) 55%,rgba(106,201,196,var(--scene-alpha)));
+ box-shadow:inset 0 1px 0 #f3fbff55,inset 0 0 0 1px #b5ebff38,0 12px 30px #030e1e35
+}
+body #radar .hero>svg,body #radar .hero:after,body #themeArt{opacity:var(--scene-alpha)}
+body #view .watch-picker{position:relative}
+body #view .watch-picker select{
+ appearance:none;-webkit-appearance:none;padding-right:40px;line-height:20px;min-height:44px;
+ background:linear-gradient(150deg,#ffffff10,transparent 58%),rgba(11,28,44,var(--surface));
+ border-color:#a6d9fc45;box-shadow:inset 0 1px #f4fdff33,inset 0 -1px #e2aef622;
+ color:#f0f9ff
+}
+body #view .card,body #view .stats button,body #nav{
+ background:linear-gradient(152deg,rgba(255,255,255,calc(.16 * var(--glint))),transparent 28%,transparent 73%,rgba(195,215,255,calc(.13 * var(--glint)))),
+ linear-gradient(145deg,rgba(23,52,76,calc(.88 * var(--surface))),rgba(10,32,53,calc(.93 * var(--surface))));
+ border-color:#a0daff42
+}
+body #view button:not(.primary):not(.marks button):not(.stats button){
+ background:linear-gradient(160deg,#ffffff18,transparent 58%,#b1f1ff08),rgba(29,53,74,var(--surface))
+}
+body #view .primary{
+ background:linear-gradient(154deg,#ffffff28,transparent 63%),rgba(162,227,255,var(--surface));
+ color:rgb(calc(255 - 246 * var(--ink-alpha)),calc(255 - 218 * var(--ink-alpha)),calc(255 - 198 * var(--ink-alpha)))
+}
+body #view .heading .primary{
+ background:linear-gradient(110deg,rgba(255,206,148,var(--surface)),rgba(255,172,122,var(--surface)));
+ color:rgb(calc(255 - 205 * var(--ink-alpha)),calc(255 - 223 * var(--ink-alpha)),calc(255 - 233 * var(--ink-alpha)))
+}
+body #nav .current,body #view .controls .selected{background:linear-gradient(155deg,rgba(48,100,126,var(--surface)),rgba(32,70,96,var(--surface)))}
+body #view .evaluation{background:rgba(38,34,57,var(--surface))}
+body #view .fallback{background:radial-gradient(circle,rgba(73,52,120,var(--surface)),rgba(41,35,66,var(--surface)))}
+body #view :is(button,.card),body #nav,body #radar .hero,body #view .watch-picker select{
+ box-shadow:inset 0 1px 0 rgba(248,255,255,calc(.17 + .53 * var(--glint))),
+ inset 1px 0 0 rgba(143,240,255,calc(.37 * var(--glint))),inset -1px -1px 0 rgba(255,192,243,calc(.42 * var(--glint))),
+ 0 6px 20px #06112a25;
+}
+html[data-intro] [data-drift]::before,html[data-intro] #snowfall{visibility:hidden}
+html[data-intro] .burst{visibility:hidden}
+html[data-intro] *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.lights{animation:none}}
+
+body #view .watch-picker .watch-trigger,body #view .watch-picker select{
+ display:block;width:100%;min-width:0;min-height:46px;padding:11px 42px 11px 15px;
+ border:1px solid #a0daff42;border-radius:16px;line-height:1.4;color:#f0f9ff
+}
+#watchSheet .watch-option,body #view .watch-picker select{
+ background:linear-gradient(160deg,#ffffff18,transparent 58%,#b1f1ff08),rgba(29,53,74,var(--surface));
+ border:1px solid #a0daff42;color:#f0f9ff;border-radius:16px
+}
+#watchSheet .watch-option[aria-pressed=true]{
+ background:linear-gradient(154deg,#ffffff28,transparent 63%),#a2e3ff;color:#092539
+}
+#watchSheet .watch-option[aria-pressed=true]:after{content:"✓"}
+#watchSheet,:is(.watch-trigger,.watch-option):focus-visible{outline-color:#a2e3ff}
+@media(prefers-reduced-motion:no-preference){
+ #watchSheet[open]{transform-origin:bottom center;animation:openPicker .22s cubic-bezier(.2,.8,.25,1)}
+ @keyframes openPicker{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+}
+
+</style>
 </head>
 <body>
   <div class="valley" aria-hidden="true">
@@ -317,10 +469,10 @@
     <svg class="bank east" viewBox="0 0 260 460" preserveAspectRatio="xMinYMax slice"><use href="#snowbank"/></svg>
   </div>
   <canvas id="snowfall" aria-hidden="true"></canvas>
+  <canvas id="launch" aria-hidden="true"></canvas><div id="pull" role="status"></div>
+  <div id="landscape" aria-hidden="true"></div>
   <div class="topbar">
-    <div class="brand"><span class="brand-icon" data-snow-key="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="11" fill="#a9eaff"/><path d="M4 10l5 13h4l3-7 3 7h4l5-13h-5l-2.5 7-3-7h-3l-3 7L9 10Z" fill="#12304c"/></svg></span>Watcher</div>
-    <span id="connection"></span>
-    <button hidden id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 6"/></svg></button>
+    <div class="brand"><span class="brand-icon" id="brandMark" data-snow-key="logo"></span></div>
   </div>
   <section id="radar" hidden><div class="hero">
     <svg viewBox="0 0 260 155" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
@@ -366,12 +518,13 @@
       <use href="#fir" transform="translate(91 147) scale(.78)"/>
       <use href="#fir" transform="translate(112 151) scale(.47)"/>
     </svg>
-    <div class="flurry" aria-hidden="true"></div>
+    <div id="themeArt" aria-hidden="true"></div>
     <div class="eyebrow">Belgium · 2dehands</div>
     <strong id="watchCount"></strong>
     <p id="cadence"></p>
   </div></section>
   <div role="status" id="notice"></div>
+  <section id="serverCard" class="card heading" hidden><strong id="serverTitle"></strong><span id="connection" role="status"></span></section>
   <main id="view"></main>
   <div id="editor">
     <header>
@@ -479,6 +632,8 @@
   </div>
 
   <nav id="nav"></nav>
+  <dialog id="watchSheet" aria-labelledby="sheetTitle"></dialog>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -493,13 +648,14 @@
     const winter = (() => {
       const canvas=document.getElementById("snowfall"), ctx=canvas.getContext("2d");
       const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-      const selector="button,.brand-icon,#radar,.offer,.watch-picker,.snow-field,.toggle,.watch,.empty,.draft-box,#watchForm>.card,label.card";
+      const selector=".admin,.schedule,button,.brand-icon,#radar,.offer,.watch-picker,.snow-field,.toggle,.watch,.empty,.draft-box,#watchForm>.card,label.card";
       const visible=new Set(), cleared=new Map();
       const rand=Math.random;
+      let freshAt=-Infinity,palette=null,previewing=false;
       let enabled=true, frame=0, last=0, lastDepth=0, width=0, height=0, flakes=[];
       try {enabled=localStorage.getItem("watcher-snow")!=="off"} catch {}
-      try {document.documentElement.dataset.theme=localStorage.getItem("watcher-theme")||"winter"} catch {}
-      const active=()=>enabled && !motion.matches && document.documentElement.dataset?.theme!=="night";
+      if(document.documentElement.dataset)document.documentElement.dataset.theme="winter";
+      const active=()=>!document.documentElement.dataset?.intro && (previewing||enabled) && !motion.matches && (previewing||document.documentElement.dataset?.theme!=="night");
       const observer=typeof IntersectionObserver==="function" ? new IntersectionObserver(entries=>{
         for(const entry of entries){
           if(entry.isIntersecting && entry.target.isConnected) visible.add(entry.target);
@@ -513,11 +669,11 @@
         ctx?.setTransform(ratio,0,0,ratio,0,0);
         flakes=Array.from({length:Math.min(145,Math.round(width*height/3900))},()=>{
           const z=rand();
-          return {x:rand()*width,y:rand()*height,r:.55+z*1.35,speed:14+z*34,phase:rand()*6.28};
+          return {x:rand()*width,y:-4-rand()*height*.45,r:.55+z*1.35,speed:40+z*66,phase:rand()*6.28};
         });
       }
       function depth(b,now){
-        const age=(now-Number(b.dataset.since))/1000;
+        const age=(now-Math.max(freshAt,Number(b.dataset.since)))/1000;
         const d=Math.min(1,Math.max(0,(age-.65)/19))*Number(b.dataset.limit);
         if(d===0) b.dataset.bare="";
         else delete b.dataset.bare;
@@ -559,16 +715,22 @@
         ctx.clearRect(0,0,width,height);
         ctx.fillStyle="#effaff";
         for(const f of flakes){
-          f.y+=f.speed*dt;
+          if(f.velocity)f.velocity+=(f.speed-f.velocity)*(1-Math.exp(-dt*5));
+          f.y+=(f.velocity||f.speed)*dt;
           f.x+=(6+13*Math.sin(f.phase+now*.00087))*dt;
-          if(f.y>height+3){f.y=-3;f.x=rand()*width}
+          if(f.y>height+3){f.y=-3;f.x=rand()*width;f.velocity=0}
           if(f.x>width+3) f.x=-3;
           if(f.x< -3) f.x=width+3;
           ctx.globalAlpha=.16+f.r*.25;
-          ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();
+          if(palette){
+            ctx.fillStyle=palette[6+Math.floor(f.phase/2.1)];
+            ctx.ellipse(f.x,f.y,f.r*2.7,f.r*1.25,f.phase+now*.0016,0,Math.PI*2);
+          }else ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+          ctx.fill();
         }
       }
-      function update(){
+      function update(seeds){
         cancelAnimationFrame(frame);
         document.documentElement.toggleAttribute("data-still",!active());
         if(!active() || document.hidden){
@@ -576,7 +738,12 @@
           ctx?.clearRect(0,0,width,height);
           return;
         }
-        size();decorate();frame=requestAnimationFrame(animate);
+        size();
+        if(Array.isArray(seeds)){
+          freshAt=performance.now();
+          flakes.splice(0,seeds.length,...seeds);
+        }
+        decorate();frame=requestAnimationFrame(animate);
       }
       // Capture before the app replaces a button during navigation or a sync.
       function shake(event){
@@ -609,11 +776,15 @@
       }
       document.addEventListener("click",shake,true);
       document.addEventListener("pointerdown",shake,true);
-      window.addEventListener("resize",size);
+      window.addEventListener("resize",()=>{
+        if(width===canvas.clientWidth&&height===canvas.clientHeight)return;
+        const old=flakes,ow=width,oh=height;size();
+        if(ow&&oh)old.slice(0,flakes.length).forEach((f,i)=>flakes[i]={...f,x:f.x*width/ow,y:f.y*height/oh});
+      });
       document.addEventListener("visibilitychange",update);
       motion.addEventListener?.("change",update);
       update();
-      return {decorate,enabled:()=>enabled,theme(value){
+      return {decorate,update,scene(colors,testing){palette=colors;previewing=testing},enabled:()=>enabled,theme(value){
         document.documentElement.dataset.theme=value;
         try {localStorage.setItem("watcher-theme",value)} catch {}
         update();
@@ -623,6 +794,595 @@
         update();
       }};
     })();
+
+    const $ = id => document.getElementById(id);
+    const LABELS="Home|Start|Accueil|Главная\nWatches|Zoekopdrachten|Recherches|Поиски\nSaved|Bewaard|Favoris|Избранное\nActivity|Activiteit|Activité|История\nSettings|Instellingen|Réglages|Настройки\nRefresh|Vernieuwen|Actualiser|Обновить\nBelgium · 2dehands|België · 2dehands|Belgique · 2dehands|Бельгия · 2dehands\nConnected|Verbonden|En ligne|На связи\nSystem paused|Systeem gepauzeerd|Système en pause|На паузе\nPaused|Gepauzeerd|En pause|Пауза\nChecking…|Bezig…|Recherche…|Проверка…\nOffline|Offline|Hors ligne|Нет связи\nSearch|Zoeken|Recherche|Поиск\nRead-only|Alleen lezen|Lecture seule|Просмотр\nLatest offers|Nieuwste aanbiedingen|Dernières annonces|Свежие объявления\nOffers|Aanbiedingen|Annonces|Объявления\nPrice drops|Prijsdalingen|Baisses de prix|Скидки\nPrice drop|Prijsdaling|Baisse de prix|Цена снижена\nAll|Alles|Tout|Все\nAI 8+|AI 8+|IA 8+|ИИ 8+\nAll watches on this page|Alle zoekopdrachten|Toutes les recherches|Все поиски на странице\nFilter by watch|Filter op zoekopdracht|Filtrer par recherche|Фильтр по поиску\n+ Watch|+ Zoeken|+ Recherche|+ Поиск\nActive watches|Actieve zoekopdrachten|Recherches actives|Активные поиски\nChecks on hold|Controles gepauzeerd|Vérifications en pause|Проверки на паузе\nAdd a search to begin|Voeg een zoekopdracht toe|Ajoutez une recherche|Добавьте поиск\nChecking listings now|Advertenties controleren|Vérification en cours|Проверяем объявления\nEvery # min|Elke # min|Toutes les # min|Каждые # мин\nBidding|Bieden|Enchères|Торг\nFree|Gratis|Gratuit|Бесплатно\nNegotiable|Bespreekbaar|À négocier|Договорная\nSee listing|Zie advertentie|Voir l’annonce|См. объявление\n# less|# minder|# de moins|Экономия #\nAI score|AI-score|Note IA|Оценка ИИ\nAI assessment|AI-beoordeling|Analyse IA|Анализ ИИ\nView listing ↗|Bekijken ↗|Voir l’annonce ↗|Открыть ↗\nSave|Bewaren|Enregistrer|Сохранить\nShare|Delen|Partager|Поделиться\nDetails|Details|Détails|Подробнее\nInvite a friend|Nodig iemand uit|Inviter un ami|Пригласить друга\nLink copied|Link gekopieerd|Lien copié|Ссылка скопирована\nCopy link|Link kopiëren|Copier le lien|Скопировать ссылку\nChoose two or three saved offers to compare.|Vergelijk twee of drie bewaarde aanbiedingen.|Comparez deux ou trois favoris.|Выберите два или три объявления для сравнения.\nComparing # saved offers|# aanbiedingen vergelijken|Comparaison de # annonces|Сравнение объявлений (#)\nUnpriced|Geen prijs|Sans prix|Цена не указана\nLocation unknown|Locatie onbekend|Lieu inconnu|Место не указано\nUnscored|Geen score|Sans note|Без оценки\nOpen|Openen|Ouvrir|Открыть\nClear comparison|Vergelijking wissen|Effacer la comparaison|Очистить сравнение\nSave offers for later|Bewaar aanbiedingen|Gardez vos favoris|Сохраните объявления\nNo new offers yet|Nog geen aanbiedingen|Pas encore d’annonces|Пока нет объявлений\nTap Save on an offer to keep it here.|Tik op Bewaren bij een aanbieding.|Touchez Enregistrer pour la retrouver ici.|Нажмите «Сохранить» под объявлением.\nThe first scan records existing ads. New matches and price drops will appear here.|De eerste controle registreert bestaande advertenties. Nieuwe resultaten en prijsdalingen verschijnen hier.|Le premier passage repère les annonces existantes. Les nouveautés et baisses de prix apparaîtront ici.|Первая проверка запоминает текущие объявления. Здесь появятся новые предложения и скидки.\nNo saved offers|Niets bewaard|Aucun favori|Нет избранного\nNo matching listings|Geen resultaten|Aucun résultat|Нет результатов\nSaved offers will appear here.|Bewaarde aanbiedingen verschijnen hier.|Vos favoris apparaîtront ici.|Здесь появится избранное.\nManage your watches in the bot chat.|Beheer je zoekopdrachten in de botchat.|Gérez vos recherches dans le chat du bot.|Управляйте поисками в чате с ботом.\nCreate a watch|Zoekopdracht maken|Créer une recherche|Создать поиск\nAll watches are paused|Alle zoekopdrachten staan stil|Recherches en pause|Все поиски на паузе\nResume a search in Watches to show its offers.|Hervat een zoekopdracht om resultaten te zien.|Relancez une recherche pour voir ses annonces.|Возобновите поиск, чтобы увидеть объявления.\nNo offers on this page match that filter.|Geen resultaten voor dit filter.|Aucun résultat pour ce filtre.|Нет объявлений с таким фильтром.\nRemove from comparison|Niet meer vergelijken|Retirer du comparatif|Убрать из сравнения\nCompare|Vergelijken|Comparer|Сравнить\n← Newer|← Nieuwer|← Récentes|← Новее\nOlder →|Ouder →|Anciennes →|Старее →\nChecks|Controles|Contrôles|Проверки\nReplies|Antwoorden|Réponses|Ответы\nBot reply|Botantwoord|Réponse du bot|Ответ бота\nNew offer|Nieuwe aanbieding|Nouvelle annonce|Новое объявление\nCheck completed|Controle voltooid|Vérification terminée|Проверка завершена\nCheck failed|Controle mislukt|Échec du contrôle|Ошибка проверки\nWatch checked|Zoekopdracht gecontroleerd|Recherche vérifiée|Поиск проверен\nCheck stopped|Controle gestopt|Vérification arrêtée|Проверка остановлена\nNo activity here yet. New checks, price changes and bot replies will appear as they happen.|Nog geen activiteit. Hier verschijnen controles, prijswijzigingen en antwoorden.|Les contrôles, changements de prix et réponses du bot apparaîtront ici.|Здесь появятся проверки, изменения цен и ответы бота.\nShow older activity|Oudere activiteit|Voir la suite|Показать ещё\nCheck now|Nu controleren|Vérifier maintenant|Проверить сейчас\nManage watches in the bot chat.|Beheer zoekopdrachten in de botchat.|Gérez vos recherches depuis le bot.|Управляйте поисками в чате бота.\nTap + Watch to start watching a search.|Tik op + Zoeken om te beginnen.|Touchez + Recherche pour commencer.|Нажмите «+ Поиск», чтобы начать.\nEnabled|Actief|Activé|Активен\nUp to|Tot|Jusqu’à|До\nEdit|Bewerken|Modifier|Изменить\nDuplicate|Kopiëren|Dupliquer|Копия\nPause|Pauzeren|Suspendre|Пауза\nResume|Hervatten|Reprendre|Продолжить\nCheck|Controleren|Vérifier|Проверить\nDelete|Verwijderen|Supprimer|Удалить\nResume this watch before checking.|Hervat eerst de zoekopdracht.|Relancez d’abord la recherche.|Сначала возобновите поиск.\nBackground|Achtergrond|Fond|Фон\nWinter village|Winterdorp|Village enneigé|Зимняя деревня\nNight sky|Nachtlucht|Ciel nocturne|Ночное небо\nSnow on|Sneeuw aan|Neige activée|Снег включён\nSnow off|Sneeuw uit|Neige désactivée|Снег выключен\nWinter effects|Wintereffecten|Effets d’hiver|Зимние эффекты\nAdd to home screen|Op beginscherm zetten|Ajouter à l’écran d’accueil|На главный экран\nNew offers|Nieuwe aanbiedingen|Nouvelles annonces|Новые объявления\nFeed and Telegram alerts|Overzicht en Telegram|Fil et alertes Telegram|Лента и Telegram\nFeed only|Alleen overzicht|Fil uniquement|Только лента\nDaily digest · 09:00|Dagoverzicht · 09:00|Résumé quotidien · 09:00|Сводка · 09:00\nMonitoring|Opvolging|Surveillance|Отслеживание\nQuiet hours|Stille uren|Heures silencieuses|Тихие часы\nLanguage|Taal|Langue|Язык\nAutomatic|Automatisch|Automatique|Автоматически\nTime zone|Tijdzone|Fuseau horaire|Часовой пояс\nFrom|Van|De|С\nUntil|Tot|À|До\nChoose two different times.|Kies twee verschillende tijden.|Choisissez deux heures différentes.|Выберите разное время начала и конца.\nSave schedule|Planning bewaren|Enregistrer les horaires|Сохранить расписание\nAlerts wait until quiet hours end.|Meldingen wachten tot het einde van de stille uren.|Les alertes attendent la fin de la période silencieuse.|Уведомления придут после тихих часов.\nPause watches|Zoekopdrachten pauzeren|Suspendre les recherches|Приостановить поиски\nResume watches|Zoekopdrachten hervatten|Relancer les recherches|Возобновить поиски\nMember access|Toegang|Accès des membres|Доступ пользователей\nAsk new members to send /start to the bot. Refresh here to see requests.|Laat nieuwe leden /start sturen. Vernieuw voor aanvragen.|Demandez aux membres d’envoyer /start au bot. Actualisez pour voir les demandes.|Попросите новых участников отправить /start боту. Обновите страницу для просмотра заявок.\nTelegram user|Telegram-gebruiker|Utilisateur Telegram|Пользователь Telegram\nApprove|Toelaten|Autoriser|Разрешить\nBlock|Blokkeren|Bloquer|Заблокировать\napproved|toegelaten|autorisé|доступ открыт\nblocked|geblokkeerd|bloqué|заблокирован\npending|in afwachting|en attente|ожидает\nAdministration|Beheer|Administration|Управление\nServer|Server|Serveur|Сервер\nRegistered|Geregistreerd|Inscrits|Регистрации\nApproved|Toegelaten|Autorisés|Одобрено\nPending|In afwachting|En attente|Заявки\nToday|Vandaag|Aujourd’hui|Сегодня\nThis month|Deze maand|Ce mois-ci|За месяц\nrequests|aanvragen|requêtes|запросов\ntokens|tokens|jetons|токенов\nerrors|fouten|erreurs|ошибок\nLocal data|Lokale gegevens|Données locales|Данные бота\nDatabase, config and logs only. Host quota unknown.|Alleen database, instellingen en logs. Hostinglimiet onbekend.|Base, configuration et journaux uniquement. Quota inconnu.|База, настройки и журналы. Лимит хостинга неизвестен.\nMaintenance|Onderhoud|Maintenance|Обслуживание\nStart maintenance|Onderhoud starten|Lancer la maintenance|Начать обслуживание\nEnd maintenance|Onderhoud stoppen|Terminer la maintenance|Завершить обслуживание\nNew scans stop and members lose access until you turn this off.|Nieuwe controles stoppen en leden verliezen tijdelijk toegang.|Les contrôles et l’accès des membres seront suspendus.|Новые проверки и доступ участников будут приостановлены.\nBack soon.|Binnenkort terug.|De retour bientôt.|Скоро вернётся.\nPull to refresh|Trek om te vernieuwen|Tirez pour actualiser|Потяните для обновления\nRelease to refresh|Laat los om te vernieuwen|Relâchez pour actualiser|Отпустите для обновления\nLoading…|Laden…|Chargement…|Загрузка…\nSaving…|Opslaan…|Enregistrement…|Сохранение…\nUpdated|Bijgewerkt|Mis à jour|Обновлено\nNew Watch|Nieuwe zoekopdracht|Nouvelle recherche|Новый поиск\nOnly name and search query are required.|Alleen naam en zoekterm zijn verplicht.|Seuls le nom et les mots-clés sont requis.|Обязательны только название и запрос.\nDescribe your watch|Beschrijf je zoekopdracht|Décrivez votre recherche|Опишите поиск\nRTX 4070 under €350 near 2000 Antwerp, within 30 km. Skip broken cards and empty boxes.|RTX 4070 onder €350 binnen 30 km van 2000 Antwerpen. Geen defecten of lege dozen.|RTX 4070 sous 350 € à 30 km de 2000 Anvers. Sans cartes cassées ni boîtes vides.|RTX 4070 до 350 € в радиусе 30 км от Антверпена 2000. Без сломанных карт и пустых коробок.\nGemini receives this description. Review the fields below before saving.|Gemini ontvangt deze tekst. Controleer de velden voor je opslaat.|Gemini reçoit ce texte. Vérifiez les champs avant d’enregistrer.|Gemini получит описание. Проверьте поля перед сохранением.\nFill in with AI|Invullen met AI|Remplir avec l’IA|Заполнить с ИИ\nSearch details|Zoekgegevens|Détails de recherche|Параметры поиска\nWatch Name|Naam|Nom de la recherche|Название\nSearch Query|Zoekterm|Mots-clés|Запрос\nSame words you would type on 2dehands.be.|Dezelfde woorden als op 2dehands.be.|Comme sur 2dehands.be.|Как в поиске на 2dehands.be.\nDutch ↔ French Helper|Nederlands ↔ Frans|Néerlandais ↔ Français|Нидерландский ↔ Французский\nSuggests matching NL/FR search term|Stelt een NL/FR-zoekterm voor|Propose un équivalent NL/FR|Предлагает перевод запроса\nSwitch to \"#\"|Gebruik «#»|Utiliser «#»|Заменить на «#»\nTip: \"#\" finds extra deals in the other language.|Met «#» vind je meer in de andere taal.|«#» trouve des offres dans l’autre langue.|«#» найдёт объявления на другом языке.\nNo automatic NL/FR match found yet.|Nog geen vertaling gevonden.|Pas encore d’équivalent NL/FR.|Перевод пока не найден.\nSearch presets|Voorinstellingen|Modèles|Шаблоны\n(optional)|(optioneel)|(facultatif)|(необязательно)\nPC Part|PC-onderdeel|Pièce PC|Детали ПК\nGPU, RAM, CPU bans|GPU-, RAM- en CPU-filters|Filtres GPU, RAM, CPU|Фильтр GPU, RAM, CPU\nKitchen / Plates|Keuken / Borden|Cuisine / Assiettes|Кухня / Посуда\nChips & crack bans|Geen barsten of schilfers|Sans éclats ni fissures|Без сколов и трещин\nFurniture|Meubels|Meubles|Мебель\nDamage & parts bans|Geen schade of onderdelen|Sans dégâts ni pièces|Без повреждений и деталей\nPhone / Tech|Telefoon / Tech|Téléphone / Tech|Телефон / Техника\nBroken & box bans|Geen defecten of dozen|Sans pannes ni boîtes|Без поломок и коробок\nPrice & Location|Prijs en locatie|Prix et lieu|Цена и место\nMin Price (€)|Min. prijs (€)|Prix min. (€)|Мин. цена (€)\nMax Price (€)|Max. prijs (€)|Prix max. (€)|Макс. цена (€)\nPostcode|Postcode|Code postal|Индекс\nMax Distance (km)|Max. afstand (km)|Distance max. (km)|Радиус (км)\nAllow \"Bieden\" / N.o.t.k.|Bieden / N.o.t.k. toestaan|Accepter les enchères et offres|Разрешить торг\nInclude ads without a fixed price|Ook zonder vaste prijs|Inclure les annonces sans prix fixe|Включить объявления без фиксированной цены\nDefects & Keywords|Gebreken en trefwoorden|Défauts et mots-clés|Дефекты и ключевые слова\nHide ads with these words|Verberg advertenties met deze woorden|Masquer les annonces avec ces mots|Скрыть объявления с этими словами\nOther words to exclude|Andere woorden uitsluiten|Autres mots à exclure|Другие исключения\n(comma-separated)|(met komma’s)|(séparés par des virgules)|(через запятую)\nInclude at least one of these words|Minstens één van deze woorden|Au moins un de ces mots|Хотя бы одно из этих слов\nAI evaluation|AI-beoordeling|Analyse IA|Анализ ИИ\nEnable Gemini AI Scoring|Gemini-score inschakelen|Activer la notation Gemini|Включить оценки Gemini\nScores deals & writes summaries|Beoordeelt en vat samen|Note et résume les offres|Оценивает и описывает предложения\nWhat counts as a good deal?|Wat is een goede deal?|Qu’est-ce qu’une bonne affaire ?|Что считать выгодной покупкой?\nPreview on 2dehands.be ↗|Bekijk op 2dehands.be ↗|Voir sur 2dehands.be ↗|Показать на 2dehands.be ↗\nSave Watch|Zoekopdracht bewaren|Enregistrer la recherche|Сохранить поиск\nEdit Watch|Zoekopdracht bewerken|Modifier la recherche|Изменить поиск\nEditing \"#\".|«#» bewerken|Modifier «#»|Изменение «#»\nSave Changes|Wijzigingen bewaren|Enregistrer|Сохранить изменения\nReview new watch|Controleer je zoekopdracht|Vérifiez la recherche|Проверьте поиск\nAdjust the details before saving.|Pas de gegevens aan voor je opslaat.|Ajustez avant d’enregistrer.|Проверьте параметры перед сохранением.\nStart with a name and a search term.|Begin met een naam en zoekterm.|Indiquez un nom et des mots-clés.|Введите название и запрос.\nReplace the current form with a new draft?|Huidig formulier vervangen?|Remplacer le formulaire actuel ?|Заменить заполненные поля?\nType a Search Query first.|Voer eerst een zoekterm in.|Saisissez des mots-clés.|Сначала введите запрос.\nWatch Name and Search Query are required.|Naam en zoekterm zijn verplicht.|Nom et mots-clés obligatoires.|Введите название и запрос.\nPlease enter valid numbers.|Voer geldige getallen in.|Entrez des nombres valides.|Введите допустимые числа.\nShorten the keywords or AI prompt.|Kort de trefwoorden of AI-vraag in.|Raccourcissez les mots-clés ou la consigne.|Сократите запрос или ключевые слова.\ne.g. RTX GPU, Dinner Plates|bv. RTX GPU, borden|ex. RTX GPU, assiettes|напр. RTX GPU, тарелки\ne.g. rtx 4070, borden servies|bv. rtx 4070, borden servies|ex. rtx 4070, borden servies|напр. rtx 4070, borden servies\ne.g. koeler, waterblock, zonder lader|bv. koeler, waterblock, zonder lader|ex. koeler, waterblock, zonder lader|напр. koeler, waterblock, zonder lader\ne.g. 12gb, wit, nieuw|bv. 12gb, wit, nieuw|ex. 12gb, wit, nieuw|напр. 12gb, wit, nieuw\ne.g. Working GPU in good condition, skip mining cards.|bv. Werkende GPU, geen mining.|ex. Carte en bon état, sans minage.|напр. Исправная видеокарта без майнинга.\nCreating your draft...|Concept maken…|Création du brouillon…|Создание черновика…\nWaiting for confirmation...|Wachten op bevestiging…|En attente de confirmation…|Ожидание подтверждения…\nOpen this page through Telegram's Launch app button.|Open de app in Telegram.|Ouvrez l’application depuis Telegram.|Откройте приложение через Telegram.\nSession expired. Close and reopen the app in Telegram.|Sessie verlopen. Open opnieuw in Telegram.|Session expirée. Rouvrez dans Telegram.|Сессия истекла. Откройте приложение снова в Telegram.\nSend /start in a private chat with the bot. After approval, wait up to 30 seconds and refresh.|Stuur /start naar de bot. Wacht na goedkeuring 30 seconden en vernieuw.|Envoyez /start au bot. Après validation, attendez 30 secondes et actualisez.|Отправьте боту /start. После одобрения подождите 30 секунд и обновите.\nSync unavailable. Check the worker and Supabase.|Geen synchronisatie. Controleer de bot en Supabase.|Synchronisation impossible. Vérifiez le bot et Supabase.|Нет связи. Проверьте бот и Supabase.\nRefresh and check before retrying.|Vernieuw en controleer voor je opnieuw probeert.|Actualisez et vérifiez avant de réessayer.|Обновите и проверьте перед повтором.\nAccess approved.|Toegang toegestaan.|Accès autorisé.|Доступ открыт.\nAccess blocked.|Toegang geblokkeerd.|Accès bloqué.|Доступ закрыт.\nOffer saved.|Aanbieding bewaard.|Annonce enregistrée.|Объявление сохранено.\nRemoved from Saved.|Uit bewaard verwijderd.|Retirée des favoris.|Удалено из избранного.\nDelivery updated.|Meldingen bijgewerkt.|Envoi mis à jour.|Доставка обновлена.\nChecking your watches. Results will appear in Activity.|Controle gestart. Zie Activiteit.|Contrôle lancé. Voir Activité.|Проверка началась. См. историю.\nAlready checking right now - hang on!|Controle loopt al.|Vérification en cours.|Проверка уже идёт.\nWatch saved!|Zoekopdracht bewaard!|Recherche enregistrée !|Поиск сохранён!\nWatch updated!|Zoekopdracht bijgewerkt!|Recherche mise à jour !|Поиск обновлён!\nReview the suggested fields, then save your watch.|Controleer de velden en sla op.|Vérifiez les champs et enregistrez.|Проверьте поля и сохраните поиск.\nCould not create a draft. Retry or fill out the form manually.|Geen concept. Probeer opnieuw of vul zelf in.|Échec du brouillon. Réessayez ou remplissez à la main.|Черновик недоступен. Повторите или заполните вручную.\nPaused all your watches. Resume anytime from Status or My Watches!|Alle zoekopdrachten gepauzeerd.|Toutes les recherches sont suspendues.|Все поиски на паузе.\nResumed all your watches and checking now!|Alle zoekopdrachten hervat.|Recherches relancées.|Поиски возобновлены.\nDuplicate name|Naam bestaat al|Nom déjà utilisé|Название занято\nServer time|Servertijd|Heure du serveur|Время сервера\nLast change|Laatste wijziging|Dernière modification|Последнее изменение\n# checked|# gecontroleerd|# vérifiées|Проверено #\n# new|# nieuw|# nouvelles|Новых #\n# matches|# resultaten|# résultats|Найдено #\n# existing listings recorded|# bestaande advertenties opgeslagen|# annonces existantes enregistrées|Записано объявлений #\n2dehands blocked the request.|2dehands blokkeerde het verzoek.|2dehands a bloqué la requête.|2dehands заблокировал запрос.\ncould not load listings.|laden mislukt.|chargement impossible.|не удалось загрузить объявления.\nCould not finish the check. Please retry.|Probeer opnieuw te controleren.|Échec du contrôle. Réessayez.|Не удалось проверить. Повторите попытку.\nWorking PC hardware deal at a fair price. Skip empty boxes and broken parts.|Werkende pc-onderdelen voor een eerlijke prijs. Geen lege dozen of defecten.|Composants PC en état à prix correct. Éviter les boîtes vides et les pièces cassées.|Исправные детали ПК по разумной цене. Без пустых коробок и поломок.\nUsable plates/kitchenware in good condition with no cracks or chips.|Servies in goede staat zonder barsten of schilfers.|Vaisselle en bon état, sans fissures ni éclats.|Посуда в хорошем состоянии без трещин и сколов.\nSolid furniture in good usable condition.|Stevige meubels in goede staat.|Meubles solides en bon état.|Прочная мебель в хорошем состоянии.\nWorking unlocked device. Skip cases only or cracked screens.|Werkend ontgrendeld toestel. Geen losse hoesjes of gebarsten schermen.|Appareil débloqué en état. Éviter les coques seules et écrans fissurés.|Рабочее устройство без блокировки. Исключить чехлы и разбитые экраны.\nMember status changed. Refresh first.|Status veranderd. Vernieuw eerst.|Statut modifié. Actualisez.|Статус изменился. Обновите страницу.\nWait a few seconds before requesting another draft.|Wacht even voor een nieuw concept.|Patientez avant de réessayer.|Подождите несколько секунд перед повтором.\noff|uit|désactivé|выкл.\ncopy|kopie|copie|копия\ndefect|defect|défectueux|неисправный\nkapot|kapot|en panne|сломан\nstuk|stuk|hors service|не работает\ngebroken|gebroken|cassé|разбит\ngebarsten|gebarsten|fissuré|треснул\nlege doos|lege doos|boîte vide|пустая коробка\nonderdelen|onderdelen|pièces|запчасти\nThe request timed out after 15 seconds. Pull down to refresh.|Geen antwoord na 15 seconden. Vernieuw.|Délai de 15 secondes dépassé. Actualisez.|Нет ответа 15 секунд. Обновите страницу.\nStill waiting for the bot. Pull down to check your change.|Wacht op de bot. Vernieuw om te controleren.|En attente du bot. Actualisez pour vérifier.|Ждём ответ бота. Обновите для проверки.\nPull down to check your previous change first.|Vernieuw om je vorige wijziging te controleren.|Actualisez pour vérifier la modification précédente.|Обновите, чтобы проверить последнее изменение.\nSend /start in chat and wait for approval.|Stuur /start en wacht op toestemming.|Envoyez /start et attendez la validation.|Отправьте /start и дождитесь одобрения.\nThe bot is still in read-only mode.|Bot is nog alleen-lezen.|Le bot est en lecture seule.|Бот в режиме просмотра.\nUpdate the watcher server to enable this version.|Werk de server bij.|Mettez le serveur à jour.|Обновите сервер Watcher.\nReconnect to check the server.|Maak opnieuw verbinding om te controleren.|Reconnectez-vous pour vérifier.|Подключитесь снова для проверки.\nTheme studio|Themastudio|Studio de thèmes|Студия тем\nOnly on this device|Alleen op dit apparaat|Uniquement sur cet appareil|Только на этом устройстве\nTheme|Thema|Thème|Тема\nEntrance|Startanimatie|Animation d’ouverture|Анимация запуска\nMatch theme|Volgens thema|Selon le thème|По теме\nLogo reveal|Logo tonen|Apparition du logo|Появление логотипа\nNew Year · 27|Nieuwjaar · 27|Nouvel An · 27|Новый год · 27\nFirework|Vuurwerk|Feu d’artifice|Фейерверк\nPetals|Bloemblaadjes|Pétales|Лепестки\nAutumn leaves|Herfstbladeren|Feuilles d’automne|Осенние листья\nPreview now|Nu bekijken|Essayer maintenant|Посмотреть сейчас\nUse next time|Volgende keer gebruiken|Au prochain lancement|При следующем запуске\nNext launch only|Alleen volgende keer|Prochain lancement uniquement|Один раз при запуске\nCancel next launch|Keuze annuleren|Annuler le choix|Отменить выбор\nRestore default look|Standaard herstellen|Rétablir le thème par défaut|Вернуть исходную тему\nStorage unavailable|Opslag niet beschikbaar|Stockage indisponible|Хранилище недоступно\nReduced motion is on|Minder beweging is aan|Animations réduites|Уменьшение движения включено\nAdmin|Beheer|Admin|Управление\nBack to settings|Naar instellingen|Réglages|К настройкам\nHighlights|Overzicht|À retenir|Главное\nLatest check|Laatste controle|Dernier contrôle|Последняя проверка\nNo checks yet|Nog geen controles|Aucun contrôle|Проверок пока нет\nNew offers, price drops and checks that need attention appear here.|Hier vind je nieuwe aanbiedingen, prijsdalingen en problemen bij controles.|Nouvelles annonces, baisses de prix et problèmes de vérification s’affichent ici.|Здесь появятся новые объявления, скидки и ошибки проверок.\nClose|Sluiten|Fermer|Закрыть\n";
+const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const deviceLang=(tg?.initDataUnsafe?.user?.language_code||navigator.language||"en").slice(0,2).toLowerCase();
+const autoLanguage=["nl","ru","fr"].includes(deviceLang)?deviceLang:"en";
+const deviceZone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+const dictionary=new Map(LABELS.trim().split(/\r?\n/).map(line=>{const row=line.split("|");return [row[0],row]}));
+let lang=autoLanguage;
+function tr(key,value){
+  const row=dictionary.get(key);
+  const text=row?.[["en","nl","fr","ru"].indexOf(lang)]??key;
+  return value===undefined?text:text.replace("#",()=>String(value));
+}
+function message(text){
+  if(!text||lang==="en"||dictionary.has(text))return tr(text);
+  if(/^Checking .*See Activity/.test(text))return tr("Checking your watches. Results will appear in Activity.");
+  if(/^(Resumed watch|Paused watch|Deleted watch|Watch already|Language updated)/.test(text))return tr("Updated");
+  if(/already have .*watch named/.test(text))return tr("Duplicate name");
+  if(/401|expired/i.test(text))return tr("Session expired. Close and reopen the app in Telegram.");
+  if(/Supabase|HTTP|reach the watcher|timed out/.test(text))return tr("Sync unavailable. Check the worker and Supabase.");
+  return tr("Refresh and check before retrying.");
+}
+const original=new Map();
+function localize(){
+  lang=state?.autoLang?autoLanguage:state?.language||autoLanguage;
+  document.documentElement.lang=lang;
+  if(!original.size){
+    const walk=document.createTreeWalker($("editor"),NodeFilter.SHOW_TEXT);
+    while(walk.nextNode()){
+      const n=walk.currentNode;
+      if(n.textContent.trim()&&dictionary.has(n.textContent.trim()))original.set(n,n.textContent);
+    }
+    for(const input of $("editor").querySelectorAll("[placeholder]"))original.set(input,input.placeholder);
+  }
+  for(const [el,key] of original){
+    const translated=key.replace(key.trim(),()=>tr(key.trim()));
+    if(el.nodeType===3)el.textContent=translated;else el.placeholder=translated;
+  }
+  $("serverTitle").textContent=tr("Server");
+  document.querySelector(".eyebrow").textContent=tr("Belgium · 2dehands");
+}
+function haptic(){
+  if(!reduced()&&tg?.isVersionAtLeast?.("6.1"))try{tg.HapticFeedback?.impactOccurred("light")}catch{}
+}
+async function share(url,title){
+  const link="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(title);
+  try{
+    if(tg?.openTelegramLink&&tg.isVersionAtLeast?.("6.1"))return tg.openTelegramLink(link);
+    if(navigator.share)return await navigator.share({text:title,url});
+    await navigator.clipboard.writeText(url);
+    $("notice").textContent=tr("Link copied");
+  }catch(e){if(e.name!=="AbortError")prompt(tr("Copy link"),url)}
+}
+const totals=new Map();
+function counter(label,total){
+  const value=node("strong",String(total)),prev=totals.get(label)??0;
+  totals.set(label,total);
+  if(!reduced()&&prev!==total){
+    const start=performance.now();
+    function draw(t){
+      if(!value.isConnected)return;
+      const p=Math.min(1,Math.max(0,(t-start)/420));
+      value.textContent=String(Math.round(prev+(total-prev)*(1-(1-p)**3)));
+      if(p<1)requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+  return value;
+}
+function schedule(view){
+  const panel=node("section","","card schedule");
+  const check=node("input","");check.type="checkbox";check.checked=state.quiet!=="off";
+  const label=node("label","");label.append(check," "+tr("Quiet hours"));
+  const grid=node("div","","row");
+  const times=(check.checked?state.quiet:"22:00-07:00").split("-");
+  const fields=["From","Until"].map((key,i)=>{
+    const el=node("input",""),wrapper=node("label",key);
+    el.type="time";el.value=times[i].padStart(5,"0");
+    const shell=node("span","","snow-field");shell.append(el);wrapper.append(shell);grid.append(wrapper);
+    return el;
+  });
+  const toggle=()=>{grid.hidden=!check.checked;queueMicrotask(winter.decorate)};
+  check.onchange=toggle;toggle();
+  const zoneLabel=node("label","Time zone");
+  const zones=new Set([state.timeZone,deviceZone,"UTC","Europe/Brussels","Europe/Kyiv",...(Intl.supportedValuesOf?.("timeZone")||["Europe/Paris","Europe/London","Europe/Amsterdam","Europe/Berlin","Europe/Warsaw","America/New_York","Asia/Tokyo"])].filter(Boolean));
+  const zone=select([...zones].map(z=>[z,z.replaceAll("_"," ")]),state.timeZone||deviceZone,()=>{});
+  const shell=node("span","","snow-field");shell.append(zone);zoneLabel.append(shell);
+  const note=node("p","Alerts wait until quiet hours end.");
+  if(!state.timeZone&&check.checked)note.textContent=tr("Server time")+" \u00b7 "+state.quiet+". "+note.textContent;
+  panel.append(label,grid,zoneLabel,note,button("Save schedule",()=>{
+    if(check.checked&&(!fields.every(x=>x.value)||fields[0].value===fields[1].value)){
+      note.textContent=tr("Choose two different times.");return;
+    }
+    sync({action:"set_quiet",quiet:check.checked?fields.map(x=>x.value).join("-"):"off",timeZone:zone.value});
+  },"primary"));
+  view.append(panel);
+}
+function admin(view){
+  const a=state.admin,box=node("section","","card admin");
+  box.append(node("h2","Administration"));
+  function metric(key,val){
+    const el=node("div","","metric"),value=node("strong",val);
+    if(key==="Server")value.id="workerStatus";
+    el.append(node("span",key),value);box.append(el);
+  }
+  metric("Server",Date.now()-connectedAt>180000?tr("Reconnect to check the server."):tr("Connected")+" \u00b7 "+stamp(state.updated_at));
+  metric("Registered",1+state.members.length);
+  metric("Approved",1+state.members.filter(m=>m.status==="approved").length);
+  metric("Pending",state.members.filter(m=>m.status==="pending").length);
+  box.append(node("h2","Gemini · UTC"));
+  for(const [key,d] of [["Today",a.today],["This month",a.month]]){
+    metric(key,[d.calls+" "+tr("requests"),d.tokens.toLocaleString(lang)+" "+tr("tokens"),d.errors+" "+tr("errors")].join(" · "));
+  }
+  const mb=a.dataKiB*1024/1e6;
+  metric("Local data",mb.toFixed(2)+" MB"+(a.capMB?" / "+a.capMB+" MB":""));
+  if(!a.capMB)box.append(node("p","Database, config and logs only. Host quota unknown."));
+  else{
+    const meter=node("progress","");meter.max=a.capMB;meter.value=mb;meter.style.width="100%";box.append(meter);
+  }
+  const key=state.maintenance?"End maintenance":"Start maintenance";
+  box.append(button(key,()=>{
+    if(confirm(tr(key)+"?"+(state.maintenance?"":"\n"+tr("New scans stop and members lose access until you turn this off."))))
+      sync({action:"maintenance",enabled:!state.maintenance});
+  },state.maintenance?"primary":"danger"));
+  view.append(box);
+}
+function bindPull(){
+  if(tg?.isVersionAtLeast?.("7.7"))tg.disableVerticalSwipes?.();
+  const pill=$("pull"),panels=[document.querySelector(".topbar"),$("radar"),$("serverCard"),$("view")];
+  let drag=null,frame=0,offset=0;
+  function paint(y){
+    offset=y;
+    for(const panel of panels) panel.style.translate=y?("0 "+y.toFixed(2)+"px"):"";
+  }
+  function release(velocity=0){
+    drag=null;
+    pill.textContent="";pill.style.transform="";
+    cancelAnimationFrame(frame);
+    if(!offset||reduced())return paint(0);
+    // Critically damped return with bounded release speed.
+    const y=offset,k=19,v=Math.min(90,Math.max(-k*Math.abs(y),Math.sign(y)*velocity))*Math.sign(y);
+    const start=performance.now();
+    function settle(now){
+      const t=Math.max(0,now-start)/1000,next=(y+(v+k*y)*t)*Math.exp(-k*t);
+      if(Math.abs(next)<.2)return paint(0);
+      paint(next);frame=requestAnimationFrame(settle);
+    }
+    frame=requestAnimationFrame(settle);
+  }
+  document.addEventListener("touchstart",e=>{
+    if(drag)release();
+    if(busy||e.touches.length!==1||document.body.inert||(!tabs.includes(tab)&&tab!=="Administration")||$("watchSheet")?.open||
+      e.target.closest("input,textarea,select,nav,dialog,[contenteditable=true]"))return;
+    const t=e.touches[0];
+    drag={x:t.clientX,y:t.clientY,prev:t.clientY,top:window.scrollY<=1,dir:0,time:e.timeStamp,v:0,ready:false,tab};
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!drag)return;
+    const t=e.touches[0];
+    if(e.touches.length!==1||drag.tab!==tab)return release();
+    const dy=t.clientY-drag.y;
+    if(!drag.dir){
+      if(Math.abs(t.clientX-drag.x)>Math.abs(dy)+6)return release();
+      if(Math.abs(dy)<5)return;
+      const bottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+      if(drag.top&&window.scrollY<=1&&dy>0&&!busy)drag.dir=1;
+      else if(bottom&&dy<0){
+        drag.dir=-1;drag.y=drag.prev;
+      }else{
+        drag.top=false;drag.prev=t.clientY;return;
+      }
+      cancelAnimationFrame(frame);
+    }
+    if(e.cancelable)e.preventDefault();
+    const distance=Math.max(0,(t.clientY-drag.y)*drag.dir);
+    const limit=drag.dir>0?68:34;
+    const next=drag.dir*limit*(1-Math.exp(-distance/(limit*2)));
+    const dt=Math.max(8,e.timeStamp-drag.time);
+    drag.v=.35*drag.v+.65*(next-offset)*1000/dt;
+    drag.time=e.timeStamp;
+    if(!reduced())paint(next);
+    if(drag.dir>0){
+      drag.ready=distance>=76;
+      const label=distance<6?"":tr(drag.ready?"Release to refresh":"Pull to refresh");
+      if(pill.textContent!==label)pill.textContent=label;
+      pill.style.transform="translate(-50%,"+(reduced()?0:next-35)+"px)";
+    }
+  },{passive:false});
+  document.addEventListener("touchcancel",()=>release());
+  document.addEventListener("touchend",e=>{
+    if(!drag)return;
+    const refresh=drag.ready&&!busy&&drag.tab===tab&&window.scrollY<=1;
+    release(e.timeStamp-drag.time<80?drag.v:0);
+    if(refresh){
+      haptic();page=savedPage=0;
+      pill.textContent=tr("Loading:");
+      pill.style.transform="translateX(-50%)";
+      sync().finally(()=>{pill.textContent="";pill.style.transform=""});
+    }
+  });
+}
+function parcel(){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","parcel");svg.setAttribute("viewBox","0 0 96 76");svg.setAttribute("aria-hidden","true");
+  svg.innerHTML='<ellipse cx="46" cy="65" rx="38" ry="5" fill="#050d223d"/><path fill="#447698" d="M17 33 46 22 76 33 46 51Z"/><path fill="#83d8fa" d="M17 33 46 45V67L17 54Z"/><path fill="#568ebc" d="M46 45 76 33V54L46 67Z"/><path fill="#c1efff" d="M17 33 46 45 35 53 5 41ZM46 45 76 33 88 41 58 53Z"/><path fill="#ffda91" d="M45 3 48 15 60 18 48 21 45 33 42 21 30 18 42 15ZM70 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>';
+  return svg;
+}
+function activityMessage(e){
+  const text=e.message||"";
+  if(lang==="en"||e.kind==="New offer")return text;
+  if(e.kind==="Bot reply"){
+    const head=text.split("\n")[0];
+    const localized=message(head);
+    return localized===tr("Refresh and check before retrying.")?text:localized;
+  }
+  if(e.kind==="Price drop")return text.replace(" - Price drop "," - "+tr("Price drop")+" ");
+  if(e.kind==="Check completed"){
+    const m=text.match(/^(.*?) - (\d+) matches \((.*)\)$/);
+    if(m)return m[1].replace(/(\d+) watches$/,"$1 · "+tr("Watches"))+" · "+tr("# matches",m[2]);
+  }
+  return tr(text).replace(/(\d+) (checked|new|matches|existing listings recorded)\b/g,(_,n,k)=>tr("# "+k,n))
+    .replace("2dehands blocked the request.",tr("2dehands blocked the request."))
+    .replace("could not load listings.",tr("could not load listings."));
+}
+function rawNode(tag,value){
+  const el=document.createElement(tag);el.textContent=value;return el;
+}
+
+// Preserve native typing and move the field into the part of the window still visible.
+function bindKeyboardViewport(){
+  const viewport=window.visualViewport;
+  let timer;
+  function adjust(){
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      const field=document.activeElement;
+      const active=field?.matches?.("input:not([type=checkbox]),textarea")&&field.isConnected;
+      document.documentElement.toggleAttribute("data-typing",!!active);
+      if(!active)return;
+      const top=viewport?.offsetTop||0;
+      const height=Math.min(viewport?.height||innerHeight,tg?.viewportHeight||innerHeight);
+      const r=field.getBoundingClientRect();
+      if(r.bottom>top+height-18||r.top<top+12)
+        window.scrollBy({top:r.top+r.height/2-(top+height*.44),behavior:"instant"});
+    },90);
+  }
+  document.addEventListener("focusin",adjust);
+  document.addEventListener("focusout",adjust);
+  viewport?.addEventListener("resize",adjust);
+  window.addEventListener("resize",adjust);
+  tg?.onEvent?.("viewportChanged",adjust);
+}
+function watchPicker(menu){
+  const sheet=$("watchSheet");
+  const trigger=button("",()=>{
+    const heading=node("div","","heading");
+    const title=node("h2","Filter by watch");title.id="sheetTitle";
+    heading.append(title,button("Close",()=>sheet.close()));
+    sheet.replaceChildren(heading);
+    let focusItem;
+    for(const option of menu.options){
+      const chosen=option.value===menu.value;
+      const item=button("",()=>{
+        sheet.close();menu.value=option.value;menu.onchange();
+        document.querySelector(".watch-trigger")?.focus({preventScroll:true});
+      },"watch-option");
+      item.textContent=option.text;item.setAttribute("aria-pressed",String(chosen));
+      if(chosen)focusItem=item;
+      sheet.append(item);
+    }
+    sheet.showModal();focusItem?.focus();
+  },"watch-trigger");
+  trigger.textContent=menu.selectedOptions[0]?.text||tr("All watches on this page");
+  trigger.setAttribute("aria-haspopup","dialog");
+  trigger.setAttribute("aria-controls","watchSheet");
+  trigger.setAttribute("aria-label",tr("Filter by watch")+" · "+trigger.textContent);
+  return trigger;
+}
+const marks={2:
+  ["Twin peaks",[3,72, 19,72,25,23,37,23, 50,23,45,58,54,58, 64,58,66,33,75,33, 85,33,81,72,97,72]],
+};
+function strokePath(i){
+  const [x,y,...rest]=marks[i][1];
+  return "M"+x+" "+y+"C"+rest.join(" ");
+}
+function logoHTML(i){
+  return '<svg aria-hidden="true" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="36" fill="#b9edff"/><path fill="none" stroke="#102946" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="'+strokePath(i)+'"/></svg>';
+}
+const offlineDemo=false;
+const defaults={theme:-1,logo:2,animation:"year"};
+const animations=["year","mark"],entrances=["New Year · 27","Logo reveal"];
+let selection={...defaults},waiting=false,activeLook=false;
+function ownerKey(){
+  if(offlineDemo)return "watcher-studio-demo-"+(window.parent===window?"single":window.innerWidth);
+  const id=tg?.initDataUnsafe?.user?.id;
+  return Number.isSafeInteger(id)?"watcher-once-v1-"+id:null;
+}
+function queued(){
+  try{
+    const key=ownerKey(),p=key&&JSON.parse(localStorage.getItem(key));
+    if(p?.theme===-1&&p.logo===2&&animations.includes(p.animation))
+      return {...defaults,animation:p.animation};
+  }catch{}
+}
+function applyLook(p){
+  activeLook=!!p;
+  winter.scene(null,activeLook);
+}
+function startIntro(){
+  if(!queued())return launch();
+  waiting=true;
+  if(state)return acceptOwner();
+  // Never run an override until the verified server response identifies the owner.
+  setTimeout(()=>{if(waiting){waiting=false;launch()}},5000);
+}
+function acceptOwner(){
+  if(activeLook&&!state?.admin){applyLook(null);winter.update()}
+  if(!waiting)return;
+  waiting=false;
+  const p=state?.admin&&Array.isArray(state.members)&&queued();
+  if(p){
+    try{localStorage.removeItem(ownerKey())}catch{}
+    selection=p;applyLook(p);launch(p);
+  }else launch();
+}
+function studio(view){
+  if(!state?.admin||!Array.isArray(state.members))return;
+  const box=node("section","","card studio");
+  const hint=node("p","Only on this device"),status=node("p","");
+  status.setAttribute("role","status");
+  const b=node("label","Entrance");
+  b.append(select(animations.map((v,i)=>[v,entrances[i]]),selection.animation,v=>selection.animation=v));
+  const run=button("Preview now",()=>{
+    if(!state?.admin||busy)return;
+    const p={...selection};
+    tab="Home";filter="";window.scrollTo(0,0);applyLook(p);render();launch(p);
+  },"primary");
+  const clear=button("Cancel next launch",()=>{
+    try{localStorage.removeItem(ownerKey());showQueue()}catch{status.textContent=tr("Storage unavailable")}
+  });
+  function showQueue(){
+    const next=queued();clear.hidden=!next;
+    status.textContent=next?[tr("Next launch only"),tr(entrances[animations.indexOf(next.animation)])].join(" · "):"";
+  }
+  const save=button("Use next time",()=>{
+    try{
+      if(!ownerKey()||!state?.admin)throw Error();
+      localStorage.setItem(ownerKey(),JSON.stringify(selection));showQueue();
+    }catch{status.textContent=tr("Storage unavailable")}
+  });
+  const reset=button("Restore default look",()=>{selection={...defaults};applyLook(null);winter.update();render()});
+  showQueue();
+  box.append(node("h2","Winter village"),hint,b,run,save,status,clear);
+  if(activeLook)box.append(reset);
+  if(reduced())box.append(node("p","Reduced motion is on"));
+  view.append(box);
+}
+// Sample each segment by distance. The ribbon is a train of moving flakes,
+// offset in time, so no flake ever waits at a point in the symbol.
+function measuredCurve(coords){
+  const pts=[[coords[0],coords[1],0]];
+  let length=0;
+  for(let i=2;i<coords.length;i+=6){
+    const cubic=(t,k)=>coords[i-2+k]*(1-t)**3+3*coords[i+k]*t*(1-t)**2+
+      3*coords[i+2+k]*t*t*(1-t)+coords[i+4+k]*t**3;
+    for(let n=1;n<=256;n++){
+      const a=pts[pts.length-1],x=cubic(n/256,0),y=cubic(n/256,1);
+      length+=Math.hypot(x-a[0],y-a[1]);
+      pts.push([x,y,length]);
+    }
+  }
+  // Give tight pen curves more time without stopping at the bend.
+  let extra=0;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],c=pts[i+1];
+    if(c){
+      const vx=b[0]-a[0],vy=b[1]-a[1],wx=c[0]-b[0],wy=c[1]-b[1];
+      const edge=Math.min(1,b[2]/14,(length-b[2])/14);
+      extra+=8*edge*edge*(3-2*edge)*Math.abs(Math.atan2(vx*wy-vy*wx,vx*wx+vy*wy));
+    }
+    b[2]+=extra;
+  }
+  length+=extra;
+  const curve=u=>{
+    const distance=Math.max(0,Math.min(1,u))*length;
+    let lo=0,hi=pts.length-1;
+    while(hi-lo>1){
+      const m=(lo+hi)>>1;
+      if(pts[m][2]<distance)lo=m;else hi=m;
+    }
+    const a=pts[lo],b=pts[hi],k=(distance-a[2])/(b[2]-a[2]||1);
+    return [a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1])];
+  };
+  curve.lengthPx=length;
+  return curve;
+}
+function ribbon(w,h,logo,year){
+  const x=w*.5,y=h*.426,s=Math.min(w/328,h/530,1.56),sky=h*.176,floor=h*.938;
+  const coords=(list,k=1)=>list.map((v,i)=>(i%2?y:x)+v*s*k);
+  const mark=coords(marks[logo][1].map(n=>n-50),1.68);
+  const start=mark.slice(0,2),finish=mark.slice(-2);
+  const two=coords([-81,-19, -64,-64,-8.75,-53,-17,-20, -23,4,-56,6,-71,22,
+    -86,38,-75,53,-47,47, -33,44,-22,42,-12,44]);
+  const seven=coords([9,-43, 26,-46,40,-48,55,-47, 80,-45.333,84,-32,69,-14,
+    54,4,44,23,34,49]);
+  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+  function tangent(a,b,d){
+    const len=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    return a.map((v,i)=>v+(v-b[i])*d/len);
+  }
+  function entry(shape){
+    const tip=shape.slice(0,2),back=tangent(tip,shape.slice(2,4),37*s);
+    if(logo===2&&shape===mark){
+      // The final control pair matches both the direction and curvature of the first peak.
+      const d=12*s;
+      return [-28,tip[1]-23*s,tip[0]-50*s,tip[1]-49*s*(12/16)**2/1.68,tip[0]-d,tip[1],...tip];
+    }
+    return [-36,y+56*s,x*.18,y+105*s,...back,...tip];
+  }
+  // Match speed as well as direction at the joins. Each path is timed by distance.
+  function train(){
+    let duration=0;
+    const parts=[];
+    function add(ms,points,weight,style){
+      const curve=measuredCurve(points),speed=curve.lengthPx/ms;
+      const p={at:duration,end:duration+ms,ms,curve,weight,style,speed,left:1,right:1};
+      const prev=parts.at(-1);
+      if(prev){
+        const joint=2*prev.speed*speed/(prev.speed+speed);
+        prev.right=joint/prev.speed;p.left=joint/speed;
+      }
+      parts.push(p);duration+=ms;
+    }
+    function sample(local){
+      if(local<0||local>duration+.001)return null;
+      const p=parts.find(v=>local<=v.end)||parts.at(-1);
+      const q=Math.min(1,(local-p.at)/p.ms),r=1-q;
+      const u=q*q*(3-2*q)+p.left*q*r*r-p.right*q*q*r;
+      const [px,py]=p.curve(u);
+      const edge=smooth(Math.min(q,r)*6);
+      return {px,py,local,style:p.style,luminance:1-(1-p.weight)*edge};
+    }
+    return {add,sample,get time(){return duration}};
+  }
+  const white=train(),gold=train(),tail=1240;
+  white.add(480,entry(mark),1,"in");
+  white.add(815,mark,1,"mark");
+  const exitHandle=tangent(finish,mark.slice(-4,-2),logo===2?14*s:38*s);
+  if(year)white.add(455,[...finish,...exitHandle,...(logo===2?[finish[0]+53*s,finish[1]-39*s*(14/16)**2/1.68,w+36,y-14*s]:[w*.84,y+109*s,w+36,y+30*s])],1,"out");
+  const whiteEnd=white.time+tail;
+  const goldStart=whiteEnd+30;
+  gold.add(465,entry(two),1,"in");
+  gold.add(425,two,1,"two");
+  gold.add(140,[...two.slice(-2),...coords([23,51,-25,-37,9,-43])],.095,"link");
+  gold.add(340,seven,1,"seven");
+  const origin=year?goldStart:0,route=year?gold:white;
+  const exit=origin+(year?gold.time:1295);
+  // Use the available vertical space to round the bottom into a broad U-turn.
+  const D=floor-y,last=year?seven:mark;
+  const first=tangent(last.slice(-2),last.slice(-4,-2),year?.17*D:35*s);
+  const foot=x-22*s;
+  route.add(1110,[...last.slice(-2),...first,x-99*s,y+.31*D,x-83*s,y+.42*D,
+    x-67*s,y+.53*D,x+78*s,y+.53*D,x+78*s,y+.785*D,
+    x+78*s,y+1.04*D,foot,y+1.04*D,foot,y+.84*D],1,"down");
+  const bottom=origin+route.time;
+  route.add(780,[foot,y+.84*D,foot,y+.64*D,x+15*s,sky+h*.29,x,sky],1,"rise");
+  const fire=origin+route.time;
+  function sample(t,lane,isWhite){
+    const squeeze=isWhite?0:smooth((t-exit-260)/(fire-exit-260));
+    const local=t-(isWhite?0:origin)-tail*lane*(1-squeeze);
+    const p=(isWhite?white:route).sample(local);
+    if(!p)return null;
+    const loose=1-smooth((local-300)/170)+smooth((local-(isWhite?1295:exit-origin))/165);
+    p.lift=isWhite?0:smooth((local+origin-bottom)/(fire-bottom));
+    p.width=(4.2+loose*6.2)*(1-p.lift*.91)*s;
+    p.white=isWhite||!year;
+    return p;
+  }
+  const at=(t,lane)=>sample(t,lane,year&&t<goldStart);
+  return {at,exit,bottom,fire,sky,x,y,s,goldStart,whiteEnd};
+}
+
+function launch(look=null){
+  const root=document.documentElement,canvas=$("launch"),ctx=canvas.getContext("2d");
+  const logo=2,year=(look?.animation??defaults.animation)==="year",rocket=year;
+  let done=false,frame=0;
+  function finish(seeds=[]){
+    if(done)return;
+    done=true;cancelAnimationFrame(frame);canvas.hidden=true;
+    delete root.dataset.intro;document.body.inert=false;
+    for(const k of ["--body-alpha","--scene-alpha","--ink-alpha","--glint","--veil","--surface"])root.style?.removeProperty(k);
+    winter.update(seeds);
+  }
+  if(!ctx||reduced()||(!look&&!winter.enabled()))return finish();
+  const w=innerWidth,h=innerHeight,ratio=Math.min(2,devicePixelRatio||1);
+  const track=ribbon(w,h,logo,year),{x,y,sky,s}=track;
+  const fire=rocket?track.fire:track.exit+480,open=track.exit+(rocket?100:-220),end=fire+1580;
+  const cut=t=>Math.max(0,Math.min(1,t)),ease=t=>cut(t)**2*(3-2*cut(t)),rand=Math.random;
+  const colors=["#fff6d2","#ffd098","#ff9fbe","#adeaff","#dbc7ff"];
+  const count=w<500?490:630;
+  const sparks=Array.from({length:count},(_,i)=>{
+    const phase=rand()*6.283,lane=(i+rand())/count;
+    const a=6.283*(i%70)/70+(rand()-.5)*.045;
+    const reach=Math.min(w*.51,h*.213)*(.34+.66*rand());
+    const p={lane,phase,spread:(rand()+rand()-1),z:rand(),r:(.8+rand()*1.34)*Math.min(s,1.25),
+      dx:Math.cos(a)*reach,dy:Math.sin(a)*reach*.8,c:colors[(i%70)%colors.length]};
+    const origin=track.at(fire,lane);
+    p.x=origin.px;p.y=origin.py;return p;
+  });
+  // Separate cohorts keep their own colors and spacing on either side of the interlude.
+  const flakes=year?sparks.map(p=>({...p,phase:rand()*6.283,spread:rand()+rand()-1,z:rand()})):sparks;
+  const following=Array.from({length:Math.min(42,Math.round(w/10))},()=>({
+    x:rand()*w,r:.8+rand()*1.25,phase:rand()*6.28,speed:57+rand()*54,delay:.48+rand()*.83
+  }));
+  function point(px,py,r,c,opacity){
+    ctx.globalAlpha=cut(opacity);ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,r,0,6.284);ctx.fill();
+  }
+  function position(p,u){
+    const a=1-Math.exp(-4.3*Math.max(0,u));
+    return [p.x+p.dx*a,p.y+p.dy*a+Math.min(h,950)*.164*u*u];
+  }
+  function material(t){
+    const settle=ease((t-fire+480)/1830);
+    const scene=ease((t-open-120)/(fire-open+1150));
+    const values={"--body-alpha":ease((t-open)/920),"--scene-alpha":scene,
+      "--ink-alpha":settle,"--glint":1-settle,"--veil":1-ease((t-open+80)/750),
+      "--surface":.024+.976*settle};
+    for(const k in values){
+      const next=values[k].toFixed(4);
+      if(previous[k]!==next)root.style.setProperty(k,previous[k]=next);
+    }
+  }
+  const previous={};
+  material(0);
+  root.dataset.intro="flow";document.body.inert=true;canvas.hidden=false;winter.update();
+  canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+  let start;
+  function draw(clock){
+    if(done)return;
+    start??=clock;
+    // Shorten the trace while keeping real-time gravity at the handoff.
+    const ms=clock-start,cutoff=fire/1.28;
+    const t=ms<cutoff?ms*1.28:fire+(ms-cutoff),u=(t-fire)/1000;
+    if(document.hidden||reduced())return finish();
+    if(t>=end){
+      const seeds=sparks.filter((_,i)=>i%25===0).map(p=>{
+        const [px,py]=position(p,u);
+        return {x:px,y:py,r:p.r,phase:p.phase,speed:64+p.r*19,velocity:Math.min(h,950)*.328*u};
+      });
+      for(const p of following)seeds.push({...p,y:(u-p.delay)*p.speed-3});
+      return finish(seeds);
+    }
+    if(t>=open-80)material(t);
+    if(t>=open+920&&document.body.inert)document.body.inert=false;
+    ctx.clearRect(0,0,w,h);
+    if(u<0){
+      for(const [i,p] of (year&&t<track.goldStart?flakes:sparks).entries()){
+        const a=track.at(t,p.lane);
+        if(!a)continue;
+        const turn=p.phase+t*.0042;
+        const width=a.width*(a.white?.48+.52*ease(a.local/520):1);
+        const px=a.px+width*(p.spread+Math.sin(turn)*.48);
+        const py=a.py+width*(p.z*1.6-.8+Math.cos(turn)*.48);
+        const c=a.white?"#ffffff":i%4===0?"#fff1a0":i%3===0?"#ffbd38":"#ffdc62";
+        const feather=ease((px+3)/Math.min(64,w*.14))*ease((w+4-px)/Math.min(54,w*.12));
+        const lead=(.18+.82*ease(p.lane/.08))*(1-.9*ease((p.lane-.88)/.12));
+        const alpha=feather*lead*a.luminance*(.72+.25*Math.sin(turn))*(1-a.lift*.68);
+        if(i%8===0)point(px,py,p.r*2.9,c,alpha*.13);
+        point(px,py,p.r*(.95-a.lift*.29),c,alpha);
+      }
+    }else{
+      if(rocket&&u<.32)point(x,sky,10+u*100,"#fff5cd",.56*(1-u/.32)**3);
+      sparks.forEach((p,i)=>{
+        const [px,py]=position(p,u),[tx,ty]=position(p,u-.043);
+        const snow=i%25===0;
+        const alpha=snow?1-(.84-p.r*.25)*ease((u-.51)/.77):.78*(1-ease((u-.47-p.z*.29)/.71));
+        if(rocket&&i%4===0){
+          ctx.globalAlpha=alpha*.6;ctx.strokeStyle=p.c;ctx.lineWidth=p.r*.78;
+          ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px,py);ctx.stroke();
+        }
+        point(px,py,p.r,snow&&u>.56?"#effaff":p.c,alpha);
+      });
+      for(const p of following)if(u>=p.delay)point(p.x,(u-p.delay)*p.speed-3,p.r,"#effaff",.16+p.r*.25);
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  frame=requestAnimationFrame(draw);setTimeout(()=>finish(),end+650);
+}
 
     const aiToggle = document.getElementById("aiEnabled");
     const aiPromptWrap = document.getElementById("aiPromptWrap");
@@ -655,18 +1415,18 @@
     function updateBilingualSuggestion() {
       if (!bilingualToggle.checked) {
         applyBilingualBtn.style.display = "none";
-        bilingualHint.textContent = "Same words you would type on 2dehands.be.";
+        bilingualHint.textContent = tr("Same words you would type on 2dehands.be.");
         return;
       }
       const match = findBilingualSuggestion(queryInput.value);
       if (match) {
-        applyBilingualBtn.textContent = `Switch to "${match.to}"`;
+        applyBilingualBtn.textContent = tr('Switch to "#"',match.to);
         applyBilingualBtn.dataset.target = match.to;
         applyBilingualBtn.style.display = "inline-block";
-        bilingualHint.textContent = `Tip: "${match.to}" finds extra deals in the other language.`;
+        bilingualHint.textContent = tr('Tip: "#" finds extra deals in the other language.',match.to);
       } else {
         applyBilingualBtn.style.display = "none";
-        bilingualHint.textContent = "No automatic NL/FR match found yet.";
+        bilingualHint.textContent = tr("No automatic NL/FR match found yet.");
       }
     }
 
@@ -699,7 +1459,7 @@
         document.getElementById("excludeKeywords").value = preset.extra;
         aiToggle.checked = true;
         aiPromptWrap.classList.remove("hidden");
-        document.getElementById("aiPrompt").value = preset.aiPrompt;
+        document.getElementById("aiPrompt").value = tr(preset.aiPrompt);
       });
     });
 
@@ -714,7 +1474,7 @@
     });
 
     function showError(msg) {
-      errorBox.textContent = msg;
+      errorBox.textContent = tr(msg);
       errorBox.style.display = "block";
       errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -730,9 +1490,9 @@
         if (!data?.name) throw Error();
         editOriginalName = data.name;
 
-        document.getElementById("pageTitle").textContent = "Edit Watch";
-        document.getElementById("pageSubtitle").textContent = `Editing "${data.name}".`;
-        document.getElementById("submitBtn").textContent = "Save Changes";
+        document.getElementById("pageTitle").textContent = tr("Edit Watch");
+        document.getElementById("pageSubtitle").textContent = tr('Editing "#".',data.name);
+        document.getElementById("submitBtn").textContent = tr("Save Changes");
         document.getElementById("name").value = data.name || "";
         document.getElementById("query").value = data.query || "";
         if (data.min_price != null) document.getElementById("minPrice").value = data.min_price;
@@ -800,17 +1560,16 @@
     }
 
     form.addEventListener("submit", (e) => { e.preventDefault(); submitWatch(); });
-    const $ = id => document.getElementById(id);
     const cloud = location.origin === "https://fred3dd.github.io";
     const api = cloud ? "https://bgkoovuqbnuamarbkpgk.supabase.co/functions/v1/dynamic-processor" : "/api";
     const mainLaunch = cloud || !!tg?.initData || /^\/app\/?$/.test(location.pathname);
     let mode="All", state, busy = false, tab = "Home", filter = "", kind="All", activityLimit=30, page=0, savedPage=0;
     const tabs = ["Home","Watches","Saved","Activity","Settings"];
-    const euros = new Intl.NumberFormat("nl-BE",{style:"currency",currency:"EUR"});
+    const euros={format:value=>value.toLocaleString(lang,{style:"currency",currency:"EUR"})};
     function node(tag, text, cls="") {
       const el = document.createElement(tag);
       el.className = cls;
-      el.textContent = text;
+      el.textContent = tr(text);
       return el;
     }
     function button(label, fn, cls="") {
@@ -818,14 +1577,14 @@
       b.onclick = fn;
       return b;
     }
-    function select(options,value,change) {
+    function select(options,value,change,raw=false) {
       const el = node("select","");
-      for (const [key,label] of options) el.add(new Option(label,key));
+      for (const [key,label] of options) el.add(new Option(raw&&key?label:tr(label),key));
       el.value = value;
       el.onchange = () => change(el.value);
       return el;
     }
-    let pendingId=null;
+    let triedAuto=false,pendingId=null,connectedAt=0;
     const pendingKey="watcher-v5-pending-"+tg?.initDataUnsafe?.user?.id;
     if(cloud) try { pendingId=sessionStorage.getItem(pendingKey); } catch {}
     function remember(id) {
@@ -835,7 +1594,7 @@
     async function requestState(payload) {
       if(cloud && payload){
         if(state?.readOnly) throw Error("The bot is still in read-only mode.");
-        if(pendingId) throw Error("Tap refresh to check your previous change first.");
+        if(pendingId) throw Error("Pull down to check your previous change first.");
         remember(crypto.randomUUID());
       }
       const deadline=Date.now()+(payload?.action==="draft_watch"?48000:30000);
@@ -852,8 +1611,8 @@
           return res;
         }
         payload=undefined;
-        if(Date.now()>deadline) throw Error("Still waiting for the bot. Tap refresh to check your change.");
-        $("notice").textContent="Waiting for Watcher to confirm...";
+        if(Date.now()>deadline) throw Error("Still waiting for the bot. Pull down to check your change.");
+        $("notice").textContent=tr("Waiting for confirmation...");
         await new Promise(resolve=>setTimeout(resolve,1500));
       }
     }
@@ -861,7 +1620,7 @@
       if (busy) return;
       busy = true;
       let stage="connection";
-      if(!background) $("notice").textContent = payload?.action==="draft_watch" ? "Creating your draft..." : payload ? "Saving…" : "Loading…";
+      if(!background && (payload||state)) $("notice").textContent = tr(payload?.action==="draft_watch" ? "Creating your draft..." : payload ? "Saving…" : "Loading…");
       try {
         if (!tg?.initData) throw Error("Open this page through Telegram’s Launch app button.");
         if(payload || pendingId) document.body.dataset.saving="true";
@@ -870,12 +1629,12 @@
         if (res.status===401 || res.status===403) { $("radar").hidden=true; state=null; $("view").replaceChildren(); $("nav").replaceChildren(); $("editor").hidden=true; }
         if (cloud && res.status===401) throw Error("401 - Telegram sign-in failed. Reopen the app. If it persists, check the bot ID and watcher JWT setting.");
         if (cloud && res.status===404) throw Error("404 - Check the Supabase endpoint URL. Expected /functions/v1/dynamic-processor.");
-        if (cloud && res.status===502) throw Error("502 - Database request failed. Tap refresh to check the latest state.");
+        if (cloud && res.status===502) throw Error("502 - Database request failed. Pull down to check the latest state.");
         if (res.status===401) throw Error("Session expired. Close and reopen the app in Telegram.");
         if (cloud && res.status===403) throw Error("Send /start in a private chat with the bot. After approval, wait up to 30 seconds and refresh.");
-        if (cloud && res.status===503) throw Error("Sync is unavailable. Check the Kerit worker and Supabase settings.");
+        if (cloud && res.status===503) throw Error("Sync unavailable. Check the worker and Supabase.");
         if (res.status===403) throw Error("Send /start in chat and wait for approval.");
-        if (!res.ok) throw Error("Watcher returned HTTP "+res.status+".");
+        if (!res.ok) throw Error("The server returned HTTP "+res.status+".");
         const next=await res.json();
         if (!["favorites","matches","watches","activity"].every(k=>Array.isArray(next?.[k]))) throw Error("Update the watcher server to enable this version.");
         // Older desktop servers may still include historical or removed searches.
@@ -889,25 +1648,35 @@
         if(cloud) next.readOnly=next.readOnly!==false;
         if(cloud && pendingId) remember(null);
         state=next;
+        acceptOwner();
+        connectedAt=Date.now();
+        localize();
+        if(state.autoLang&&state.language!==autoLanguage&&!state.readOnly&&!payload&&!pendingId&&!triedAuto){
+          triedAuto=true;setTimeout(()=>sync({action:"set_language",language:autoLanguage,automatic:true},true),0);
+        }
         if (state.saved) tab = "Watches";
         if (state.draft) {
           prepareDraft(state.draft);
           delete state.draft;
         }
-        if(!background || state.message || $("connection").textContent==="Offline") $("notice").textContent = state.message || "";
+        if(!background || state.message || $("connection").textContent===tr("Offline")) $("notice").textContent = message(state.message || "");
         stage="display";
         render();
-        if(!background && payload?.action!=="save_offer") window.scrollTo(0,0);
+        if(!background && !["Settings","Administration"].includes(tab) && payload?.action!=="save_offer") window.scrollTo(0,0);
       } catch(e) {
         $("notice").textContent = stage==="display" ? "Data received, but the "+tab+" tab could not be displayed." :
-          e.name==="TimeoutError" ? "Watcher timed out after 15 seconds. Tap refresh." :
+          e.name==="TimeoutError" ? "The request timed out after 15 seconds. Pull down to refresh." :
           e.constructor===Error && e.message ? e.message :
-          stage==="response" ? "Watcher returned an unreadable response." :
+          stage==="response" ? "The server returned an unreadable response." :
           cloud ? "No readable response from Supabase. Check watcher invocations for this time." :
           "Can't reach the watcher. Check the server and refresh before retrying.";
-        $("connection").textContent = "Offline";
+        $("notice").textContent=message($("notice").textContent);
+        connectedAt=0;
+        $("connection").textContent=tr("Offline");
+        if(state?.admin&&tab==="Administration")$("view").replaceChildren(node("p","Reconnect to check the server."));
         $("connection").setAttribute("data-off","true");
       } finally {
+        if(!state){$("view").replaceChildren();acceptOwner()}
         busy = false;
         delete document.body.dataset.saving;
         if(pendingId && state && !document.hidden)
@@ -921,16 +1690,16 @@
       aiPromptWrap.classList.add("hidden");
       fillWatch(data);
       editOriginalName=null;
-      $("pageTitle").textContent="Review new watch";
-      $("pageSubtitle").textContent="Adjust the details before saving.";
-      $("submitBtn").textContent="Save watch";
+      $("pageTitle").textContent=tr("Review new watch");
+      $("pageSubtitle").textContent=tr("Adjust the details before saving.");
+      $("submitBtn").textContent=tr("Save Watch");
       tab="+ New";
       updateBilingualSuggestion();
     }
     $("draftBtn").onclick=()=>{
       const prompt=$("draftPrompt").value.trim();
       if(!prompt){$("draftPrompt").focus();return}
-      if(($("name").value || queryInput.value) && !confirm("Replace the current form with a new draft?")) return;
+      if(($("name").value || queryInput.value) && !confirm(tr("Replace the current form with a new draft?"))) return;
       sync({action:"draft_watch",prompt});
     };
     function editor(watch,duplicate=false) {
@@ -942,17 +1711,18 @@
       aiPromptWrap.classList.add("hidden");
       errorBox.style.display="none";
       editOriginalName=null;
-      $("pageTitle").textContent="New watch";
-      $("pageSubtitle").textContent="Start with a name and a search term.";
-      $("submitBtn").textContent="Save watch";
+      $("pageTitle").textContent=tr("New Watch");
+      $("pageSubtitle").textContent=tr("Start with a name and a search term.");
+      $("submitBtn").textContent=tr("Save Watch");
       $("draftPrompt").value="";
-      if(duplicate) prepareDraft({...watch,name:watch.name.slice(0,53)+" (copy)"});
+      if(duplicate) prepareDraft({...watch,name:watch.name.slice(0,53)+" ("+tr("copy")+")"});
       else if (watch) fillWatch(watch);
       updateBilingualSuggestion();
       tab="+ New";
       render();
     }
     const paths = {
+      Share:"M8 12 16 6M8 12l8 6M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
       Home:"M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
       Watches:"M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
       Saved:"M5 3h14v18l-7-5-7 5z",
@@ -969,7 +1739,7 @@
       svg.append(path);
       return svg;
     }
-    const stamp = date=>new Date(date).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const stamp = date=>new Date(date).toLocaleString(lang,{timeZone:state?.timeZone||deviceZone,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
     function safeUrl(raw,photo=false) {
       if(!raw) return;
       try {
@@ -991,28 +1761,46 @@
       }
       if(photo){
         const img=node("img","");
-        img.loading="lazy"; img.alt=m.title; img.referrerPolicy="no-referrer";
+        img.loading="lazy"; img.decoding="async"; img.alt=m.title; img.referrerPolicy="no-referrer";
         img.onerror=()=>img.replaceWith(fallback()); img.src=photo; top.append(img);
       }
       if(!photo) top.append(fallback());
       const info=node("div","","info");
-      info.append(node("small",(drop?"Price drop \u00b7 ":"")+m.watch_name),node("h2",m.title));
+      info.append(node("small",(drop?tr("Price drop")+" · ":"")+m.watch_name),rawNode("h2",m.title));
       const price=m.price_cents==null?({BID:"Bidding",FREE:"Free",NOTK:"Negotiable"}[m.price_type]||"See listing"):euros.format(m.price_cents/100);
       info.append(node("strong",price));
       if(m.status==="price_drop" && m.previous_price_cents>m.price_cents) info.append(node("del",euros.format(m.previous_price_cents/100)));
-      if(drop && m.price_cents!=null) info.append(node("div",euros.format((m.previous_price_cents-m.price_cents)/100)+" less","savings"));
+      if(drop && m.price_cents!=null) info.append(node("div",tr("# less",euros.format((m.previous_price_cents-m.price_cents)/100)),"savings"));
       info.append(node("p",[m.location,stamp(m.matched_at)].filter(Boolean).join(" · ")));
       top.append(info); item.append(top);
       if(m.ai_score!=null || m.ai_summary){
         const ai=node("div","","evaluation");
-        ai.append(node("b",m.ai_score!=null?"AI score "+m.ai_score+"/10":"AI assessment"));
-        if(m.ai_summary) ai.append(node("div",m.ai_summary));
+        ai.append(node("b",m.ai_score!=null?tr("AI score")+" "+m.ai_score+"/10":"AI assessment"));
+        if(m.ai_summary) ai.append(rawNode("div",m.ai_summary));
         item.append(ai);
       }
       const controls=node("div","","controls");
-      if(url) controls.append(button("View listing ↗",()=>tg.openLink(url),"primary"));
+      const extra=node("div","","extra"), body=node("div","");
+      body.append(rawNode("p",m.description||[m.title,m.location,stamp(m.matched_at)].filter(Boolean).join(" · ")));
+      extra.append(body);item.append(extra);
+      top.setAttribute("role","button");top.tabIndex=0;
+      top.setAttribute("aria-label",tr("Details")+" · "+m.title);
+      top.setAttribute("aria-expanded","false");
+      top.onclick=()=>top.setAttribute("aria-expanded",String(item.classList.toggle("expanded")));
+      top.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();top.click()}};
+      if(url){
+        controls.append(button("View listing ↗",()=>tg?.openLink(url),"primary"));
+        const send=button("",()=>share(url,m.title+" · "+price),"share");
+        send.append(icon("Share"));send.setAttribute("aria-label",tr("Share"));send.title=tr("Share");controls.append(send);
+      }
       const save=button(m.saved_at?"Saved":"Save",()=>sync({action:"save_offer",watch_name:m.watch_name,item_id:m.item_id,enabled:!m.saved_at}),m.saved_at?"selected":"");
-      save.prepend(icon("Saved",!!m.saved_at));
+      const mark=icon("Saved",!!m.saved_at);
+      save.prepend(mark);
+      save.addEventListener("click",()=>{
+        if(!reduced()){
+          haptic();mark.animate?.([{transform:"scale(1)"},{transform:"scale(1.38) rotate(-12deg)",color:"#ffcf80"},{transform:"scale(1)"}],{duration:380});
+        }
+      },false);
       save.setAttribute("aria-pressed",String(!!m.saved_at));
       if(!state.readOnly) controls.append(save);
       item.append(controls);
@@ -1031,12 +1819,12 @@
       comparing.clear();
       chosen.forEach(m=>comparing.add(offerKey(m)));
       const panel=node("section","","card compare-bar");
-      panel.append(node("p",chosen.length<2?"Choose two or three saved offers to compare.":"Comparing "+chosen.length+" saved offers"));
+      panel.append(node("p",chosen.length<2?"Choose two or three saved offers to compare.":tr("Comparing # saved offers",chosen.length)));
       if(chosen.length>=2){
         const grid=node("div","","compare-grid");
         for(const m of chosen){
           const col=node("div","");
-          col.append(node("h2",m.title),node("strong",m.price_cents==null?"Unpriced":euros.format(m.price_cents/100)),
+          col.append(rawNode("h2",m.title),node("strong",m.price_cents==null?"Unpriced":euros.format(m.price_cents/100)),
             node("p",m.location||"Location unknown"),node("p",m.ai_score==null?"Unscored":"AI "+m.ai_score+"/10"));
           const url=safeUrl(m.url);
           if(url && tg) col.append(button("Open",()=>tg.openLink(url)));
@@ -1055,14 +1843,16 @@
       if(names.length>1){
         const picker=node("div","","watch-picker");
         picker.dataset.snowKey="watch-picker";
-        const menu=select([["","All watches on this page"],...names.map(n=>[n,n])],filter,v=>{filter=v;render()});
-        menu.setAttribute("aria-label","Filter by watch");
-        picker.append(menu);
+        const menu=select([["","All watches on this page"],...names.map(n=>[n,n])],filter,v=>{filter=v;render()},true);
+        menu.setAttribute("aria-label",tr("Filter by watch"));
+        if(typeof watchPicker==="function"&&typeof $("watchSheet")?.showModal==="function")
+          picker.append(watchPicker(menu));
+        else picker.append(menu);
         view.append(picker);
       }
       if(!items.length){
         const box=node("section","","card empty");
-        box.append(icon(saved?"Saved":"Watches"),node("h2",saved?"Save offers for later":"No new offers yet"),
+        box.append(parcel(),node("h2",saved?"Save offers for later":"No new offers yet"),
           node("p",saved?"Tap Save on an offer to keep it here.":"The first scan records existing ads. New matches and price drops will appear here."));
         if(state.readOnly) {
           box.replaceChildren(node("h2",saved?"No saved offers":"No matching listings"),
@@ -1116,14 +1906,23 @@
       for(const e of entries.slice(0,activityLimit)){
         const line=node("article","","event");
         line.setAttribute("data-kind",category(e.kind));
-        line.append(node("small",e.kind),node("time",stamp(e.created)),node("p",e.message));
+        line.append(node("small",e.kind),node("time",stamp(e.created)),rawNode("p",activityMessage(e)));
         view.append(line);
       }
       if(entries.length>activityLimit) view.append(button("Show older activity",()=>{activityLimit+=30;render()}));
     }
     let lastTab, lastMode, lastFilter;
     function render() {
+      const owner=!!state.admin&&Array.isArray(state.members)&&!state.readOnly;
+      if(tab==="Administration"&&!owner)tab="Settings";
+      localize();
+      $("serverCard").hidden=tab!=="Settings"||!!(state.maintenance&&!state.admin);
       queueMicrotask(winter.decorate);
+      if(state.maintenance&&!state.admin){
+        $("view").replaceChildren(node("h1","Maintenance"),node("p","Back soon."));
+        $("editor").hidden=$("radar").hidden=true;$("nav").replaceChildren();
+        $("connection").textContent=tr("Maintenance");tab="Home";return;
+      }
       const view=$("view");
       const changedTab=lastTab!==undefined && lastTab!==tab;
       const changedResults=!changedTab && lastTab && (mode!==lastMode || filter!==lastFilter);
@@ -1141,7 +1940,7 @@
       $("editor").hidden=tab!=="+ New";
       $("draftBox").hidden=tab!=="+ New" || !state.aiDraft || !!editOriginalName;
       $("nav").replaceChildren(...tabs.map(t=>{
-        const current=t===tab || (tab==="+ New" && t==="Watches");
+        const current=t===tab || (tab==="Administration"&&t==="Settings") || (tab==="+ New" && t==="Watches");
         const b=button(t,()=>{
           if(busy) return;
           $("notice").textContent="";
@@ -1151,12 +1950,12 @@
         b.prepend(icon(t));
         return b;
       }));
-      $("connection").textContent=state.globalPaused?"System paused":state.paused?"Paused":state.checking?"Checking…":"Connected";
-      $("connection").setAttribute("data-off",String(!!(state.globalPaused||state.paused)));
+      $("connection").textContent=tr(state.maintenance?"Maintenance":state.globalPaused?"System paused":state.paused?"Paused":state.checking?"Checking…":"Connected");
+      $("connection").setAttribute("data-off",String(!!(state.maintenance||state.globalPaused||state.paused)));
       $("radar").hidden=tab!=="Home";
       const count=state.watches.filter(w=>w.enabled).length;
-      $("watchCount").textContent=state.globalPaused||state.paused?"Paused":count+" active watch"+(count===1?"":"es");
-      $("cadence").textContent=state.globalPaused||state.paused?"Checks on hold":!count?"Add a search to begin":state.checking?"Checking listings now":"Every "+state.interval+" min";
+      $("watchCount").textContent=state.globalPaused||state.paused?tr("Paused"):tr("Active watches")+" · "+count;
+      $("cadence").textContent=state.globalPaused||state.paused?tr("Checks on hold"):!count?tr("Add a search to begin"):state.checking?tr("Checking listings now"):tr("Every # min",state.interval);
       if(tab==="+ New") return;
       if(tab==="Home"){
         const stats=node("div","","stats");
@@ -1175,7 +1974,7 @@
                 behavior:reduce?"instant":"smooth"});
             }
           });
-          b.prepend(node("strong",String(total)));
+          b.prepend(counter(label,total));
           b.dataset.snowKey="stats:"+target;
           stats.append(b);
         }
@@ -1184,15 +1983,41 @@
       const heading=node("div","","heading");
       heading.append(node("h1",tab==="Home"?"Latest offers":tab));
       if(state.readOnly){
-        $("connection").textContent="Read-only";
-        view.append(node("small","Last change · "+new Date(state.updated_at).toLocaleString()));
+        $("connection").textContent=tr("Read-only");
+        view.append(node("small",tr("Last change")+" · "+stamp(state.updated_at)));
       } else if(["Home","Watches"].includes(tab)) heading.append(button("+ Watch",()=>editor(),"primary"));
+      if(tab==="Administration"&&owner){
+        heading.append(button("Back to settings",()=>{if(!busy){tab="Settings";render();window.scrollTo(0,0)}}));
+        view.append(heading);
+        if(Array.isArray(state.members)){
+          studio(view);admin(view);
+          const panel=node("section","","card");
+          panel.append(node("h2","Member access"),node("p","Ask new members to send /start to the bot. Refresh here to see requests."));
+          for(const m of [...state.members].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending"))){
+            const row=node("div","","member-row"), info=node("div","");
+            info.append(rawNode("strong",m.display_name||tr("Telegram user")),node("p",[m.username?"@"+m.username:"",m.chat_id,tr(m.status)].filter(Boolean).join(" · ")));
+            row.append(info);
+            for(const decision of (m.status==="pending"?["approve","block"]:[m.status==="approved"?"block":"approve"])){
+              const text=decision==="approve"?"Approve":"Block";
+              const btn=button(text,()=>{
+                if(confirm(tr(text)+" "+m.display_name+" ("+m.chat_id+")?"))
+                  sync({action:"member_access",target:String(m.chat_id),decision,expected:m.status});
+              },decision==="approve"?"primary":"danger");
+              btn.dataset.snowKey=decision+":"+m.chat_id;
+              row.append(btn);
+            }
+            panel.append(row);
+          }
+          view.append(panel);
+        }
+        return;
+      }
       view.append(heading);
       if(tab==="Home"||tab==="Saved") feed(view,tab==="Saved");
       else if(tab==="Activity") timeline(view);
       else if(tab==="Watches") {
         const scan=node("div","","scanline");
-        scan.append(node("p","Checks every "+state.interval+" min"),button("Check now",()=>sync({action:"check_now"})));
+        scan.append(node("p",tr("Every # min",state.interval)),button("Check now",()=>sync({action:"check_now"})));
         if(state.readOnly) scan.replaceChildren(node("p","Manage watches in the bot chat."));
         view.append(scan);
         if(!state.readOnly && !state.watches.length) view.append(node("p","Tap + Watch to start watching a search."));
@@ -1200,11 +2025,11 @@
           const item=node("article","","card watch"+(w.enabled?" activeWatch":""));
           const actions=node("div","","watch-actions");
           const run=action=>sync({action,name:w.name,enabled:action==="toggle_watch"?!w.enabled:undefined});
-          item.append(node("small",w.enabled?"Enabled":"Paused"),node("h2",w.name),
-            node("p",[w.query,w.max_price!=null?"Up to "+euros.format(w.max_price):"",w.postcode].filter(Boolean).join(" · ")),
+          item.append(node("small",w.enabled?"Enabled":"Paused"),rawNode("h2",w.name),
+            node("p",[w.query,w.max_price!=null?tr("Up to")+" "+euros.format(w.max_price):"",w.postcode].filter(Boolean).join(" · ")),
             actions);
           if(!state.readOnly) actions.append(button("Edit",()=>editor(w)),button("Duplicate",()=>editor(w,true)),button(w.enabled?"Pause":"Resume",()=>run("toggle_watch")),
-            button("Check",()=>w.enabled?run("check_watch"):alert("Resume this watch before checking.")),button("Delete",()=>{if(confirm("Delete "+w.name+"?"))run("delete_watch")},"danger"));
+            button("Check",()=>w.enabled?run("check_watch"):alert(tr("Resume this watch before checking."))),button("Delete",()=>{if(confirm(tr("Delete")+" "+w.name+"?"))run("delete_watch")},"danger"));
           view.append(item);
         }
       } else {
@@ -1219,8 +2044,6 @@
           } else label.append(control);
           view.append(label);
         };
-        field("Background",select([["winter","Winter village"],["night","Night sky"]],
-          document.documentElement.dataset.theme||"winter", value=>{winter.theme(value);render()}));
         const snow=button(winter.enabled()?"Snow on":"Snow off",()=>{winter.toggle();render()});
         snow.setAttribute("aria-pressed",String(winter.enabled()));
         if(document.documentElement.dataset.theme!=="night") field("Winter effects",snow);
@@ -1232,53 +2055,56 @@
             ["New offers",state.alerts?"Feed and Telegram alerts":"Feed only"],
             ["Monitoring",state.paused||state.globalPaused?"Paused":"Enabled"],
             ["Quiet hours",state.quiet],["Language",state.language]
-          ]) view.append(node("p",label+" · "+value,"card"));
+          ]) view.append(node("p",tr(label)+" · "+tr(value),"card"));
           return;
         }
-        if(Array.isArray(state.members)){
-          const panel=node("section","","card");
-          panel.append(node("h2","Member access"),node("p","Ask new members to send /start to the bot. Refresh here to see requests."));
-          for(const m of [...state.members].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending"))){
-            const row=node("div","","member-row"), info=node("div","");
-            info.append(node("strong",m.display_name||"Telegram user"),node("p",[m.username?"@"+m.username:"",m.chat_id,m.status].filter(Boolean).join(" · ")));
-            row.append(info);
-            for(const decision of (m.status==="pending"?["approve","block"]:[m.status==="approved"?"block":"approve"])){
-              const text=decision==="approve"?"Approve":"Block";
-              const btn=button(text,()=>{
-                if(confirm(text+" "+m.display_name+" ("+m.chat_id+")?"))
-                  sync({action:"member_access",target:String(m.chat_id),decision,expected:m.status});
-              },decision==="approve"?"primary":"danger");
-              btn.dataset.snowKey=decision+":"+m.chat_id;
-              row.append(btn);
-            }
-            panel.append(row);
-          }
-          view.append(panel);
-        }
+        field("Language",select([["auto","Automatic"],["en","English"],["nl","Nederlands"],["fr","Français"],["ru","Русский"]],state.autoLang?"auto":state.language,
+          value=>sync({action:"set_language",language:value==="auto"?autoLanguage:value,automatic:value==="auto"})));
+        if(/^[a-zA-Z0-9_]{5,32}$/.test(state.botName))view.append(button("Invite a friend",()=>share("https://t.me/"+state.botName+"?start=invite","2dehands"),"invite"));
+        if("timeZone" in state)schedule(view);
         if(typeof state.daily==="boolean"){
-          field("New offers",select([["instant","Feed and Telegram alerts"],["daily","Daily digest · 09:00 server time"],["feed","Feed only"]],
+          field("New offers",select([["instant","Feed and Telegram alerts"],["daily",tr("Daily digest · 09:00")+" · "+(state.timeZone||tr("Server time"))],["feed","Feed only"]],
             !state.alerts?"feed":state.daily?"daily":"instant",mode=>sync({action:"set_delivery",mode})));
         } else field("New offers",select([["yes","Feed and Telegram alerts"],["no","Feed only"]],state.alerts?"yes":"no",
           v=>sync({action:"set_alerts",enabled:v==="yes"})));
         field("Monitoring",button(state.paused?"Resume watches":"Pause watches",()=>sync({action:state.paused?"resume_user":"pause_user"})));
-        const hours=[...new Set(["off","22:00-07:00","23:00-07:30","00:00-08:00",state.quiet])];
-        field("Quiet hours · server time",select(hours.map(h=>[h,h]),state.quiet,quiet=>sync({action:"set_quiet",quiet})));
-        field("Alert language",select([["en","English"],["nl","Nederlands"],["fr","Français"],["ru","Русский"]],state.language,language=>sync({action:"set_language",language})));
+        if(!("timeZone" in state))field("Quiet hours",select(["off","22:00-07:00","23:00-07:30","00:00-08:00",state.quiet].map(h=>[h,h]),state.quiet,quiet=>sync({action:"set_quiet",quiet})));
+        if(owner)view.append(button("Admin",()=>{
+          if(busy)return;
+          tab="Administration";$("notice").textContent="";render();window.scrollTo(0,0);
+        },"owner-entry"));
       }
     }
+    $("brandMark").innerHTML=logoHTML(2);
+    localize();
     if(mainLaunch){
+      bindPull();
+      if(typeof bindKeyboardViewport==="function")bindKeyboardViewport();
+      document.addEventListener("visibilitychange",()=>{
+        if(document.hidden&&tab==="Administration"&&state){
+          tab="Settings";$("notice").textContent="";render();
+        }
+      });
+      $("view").replaceChildren(...Array.from({length:4},()=>node("div","","shimmer")));
+      startIntro();
       $("editor").hidden=true;
-      $("refresh").hidden=false;
-      $("refresh").onclick=()=>{if(!busy){page=savedPage=0;sync()}};
       function refreshFeed(){
-        if(!document.hidden && state && ["Home","Activity"].includes(tab) && !page &&
+        if(!document.hidden && state && Date.now()-connectedAt>12000 && !$("watchSheet")?.open && ["Home","Activity"].includes(tab) && !page &&
            window.scrollY<10 && document.activeElement?.tagName!=="SELECT") sync(undefined,true);
       }
       document.addEventListener("visibilitychange",refreshFeed);
       setInterval(refreshFeed,60000);
+      setInterval(()=>{
+        const status=$("workerStatus");
+        if(status&&Date.now()-connectedAt>180000){
+          status.textContent=tr("Reconnect to check the server.");
+          $("connection").textContent=tr("Refresh");
+        }
+      },15000);
       sync();
     } else {
-      $("connection").textContent="Search";
+      delete document.documentElement.dataset.intro;$("launch").hidden=true;winter.update();
+      $("connection").textContent=tr("Search");
       const encoded=new URLSearchParams(location.hash.slice(1)).get("edit");
       if(encoded) {
         try {

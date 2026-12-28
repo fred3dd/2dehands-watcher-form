@@ -105,7 +105,7 @@
     .toggle input:checked + .slider{background:var(--violet)}
     .toggle input:checked + .slider:before{background:#231939;transform:translateX(20px)}
     .submit-btn{min-height:52px;font-weight:750}
-    nav{position:fixed;z-index:5;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(calc(100% - 20px),600px);padding:7px;background:#212133f5;border:1px solid #39394e;box-shadow:0 8px 28px #0008;border-radius:23px;backdrop-filter:blur(16px)}
+    nav{position:fixed;z-index:5;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(calc(100% - 20px),600px);padding:7px;background:#212133f5;border:1px solid #39394e;box-shadow:0 8px 28px #0008;border-radius:23px}
     nav button{border:0;background:transparent;color:var(--sub);flex:1;display:grid;place-items:center;gap:4px;padding:8px 0;font-size:11px;min-width:0;border-radius:16px}
     nav .current{color:#d5c6ff;background:#40355e}
     @media(max-width:365px){body{padding-inline:11px}.offer{padding:10px}.offer-top{gap:10px}.info h2{font-size:16px}.controls button{padding:8px}.hero{padding-inline:13px}.hero strong{font-size:22px}}
@@ -343,8 +343,13 @@ html[data-typing] body{padding-bottom:48vh}
 /* The same surfaces stay mounted from their first frame through normal use. */
 :root{--surface:1;--body-alpha:1;--scene-alpha:1;--ink-alpha:1;--glint:0;--veil:0}
 html[data-intro=trace] body{opacity:0}
-html[data-intro=flow] body>:is(.topbar,#serverCard,#radar,#view,#nav,#editor,#notice){opacity:var(--body-alpha)}
-#launch{background:radial-gradient(ellipse at 50% 42%,rgba(31,53,82,var(--veil)),rgba(9,18,35,var(--veil)) 74%,rgba(6,12,24,var(--veil)))}
+#veil{position:fixed;inset:0;pointer-events:none;z-index:89;background:radial-gradient(ellipse at 50% 42%,#1f3552,#091223 74%,#060c18)}
+html:not([data-intro=flow]) #veil{display:none}
+html[data-intro=flow] :is(.lights,.beam,.shimmer){animation-play-state:paused}
+@media (pointer:coarse){
+ .valley .lights{animation:none}
+ [data-drift]::before{filter:none}
+}
 body #radar .hero{
  background:linear-gradient(160deg,rgba(20,44,83,var(--scene-alpha)) 15%,rgba(41,85,136,var(--scene-alpha)) 55%,rgba(106,201,196,var(--scene-alpha)));
  box-shadow:inset 0 1px 0 #f3fbff55,inset 0 0 0 1px #b5ebff38,0 12px 30px #030e1e35
@@ -404,6 +409,11 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
  @keyframes openPicker{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 }
 
+.schedule input[type=checkbox]{width:21px;height:21px;min-height:0;vertical-align:middle;accent-color:#a2e3ff;margin:0 10px 0 0}
+.schedule>label:first-child{display:flex;align-items:center;min-height:44px}
+.schedule .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.schedule input[type=time]{width:100%;min-width:0;box-sizing:border-box}
+.schedule button{width:100%}
 </style>
 </head>
 <body>
@@ -469,7 +479,7 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
     <svg class="bank east" viewBox="0 0 260 460" preserveAspectRatio="xMinYMax slice"><use href="#snowbank"/></svg>
   </div>
   <canvas id="snowfall" aria-hidden="true"></canvas>
-  <canvas id="launch" aria-hidden="true"></canvas><div id="pull" role="status"></div>
+  <div id="veil" aria-hidden="true"></div><canvas id="launch" aria-hidden="true"></canvas><div id="pull" role="status"></div>
   <div id="landscape" aria-hidden="true"></div>
   <div class="topbar">
     <div class="brand"><span class="brand-icon" id="brandMark" data-snow-key="logo"></span></div>
@@ -664,10 +674,10 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
       }) : null;
       function size(){
         width=canvas.clientWidth; height=canvas.clientHeight;
-        const ratio=Math.min(2,window.devicePixelRatio||1);
+        const ratio=Math.min(1.25,window.devicePixelRatio||1);
         canvas.width=width*ratio; canvas.height=height*ratio;
         ctx?.setTransform(ratio,0,0,ratio,0,0);
-        flakes=Array.from({length:Math.min(145,Math.round(width*height/3900))},()=>{
+        flakes=Array.from({length:Math.min(66,Math.round(width*height/7500))},()=>{
           const z=rand();
           return {x:rand()*width,y:-4-rand()*height*.45,r:.55+z*1.35,speed:40+z*66,phase:rand()*6.28};
         });
@@ -675,6 +685,8 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
       function depth(b,now){
         const age=(now-Math.max(freshAt,Number(b.dataset.since)))/1000;
         const d=Math.min(1,Math.max(0,(age-.65)/19))*Number(b.dataset.limit);
+        if(b.dataset.depthValue===d.toFixed(3))return;
+        b.dataset.depthValue=d.toFixed(3);
         if(d===0) b.dataset.bare="";
         else delete b.dataset.bare;
         b.style.setProperty("--depth",d.toFixed(3));
@@ -702,12 +714,16 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
           if(observer) observer.observe(b); else visible.add(b);
         });
       }
+      let restUntil=0;
+      const rest=()=>{restUntil=performance.now()+140};
+      window.addEventListener("scroll",rest,{passive:true});
+      document.addEventListener("touchmove",rest,{passive:true});
       function animate(now){
         frame=requestAnimationFrame(animate);
-        if(now-last<33) return;
+        if(now-last<42 || now<restUntil) return;
         const dt=Math.min(.09,(now-last)/1000);
         last=now;
-        if(now-lastDepth>240){
+        if(now-lastDepth>390){
           for(const b of visible) depth(b,now);
           lastDepth=now;
         }
@@ -755,7 +771,7 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
         const rect=b.getBoundingClientRect(), now=performance.now();
         cleared.set(b.dataset.snowKey,now); b.dataset.since=String(now);depth(b,now);
         if(d<.05 || !Element.prototype.animate) return;
-        const count=Math.min(22,Math.ceil(rect.width/8));
+        const count=Math.min(10,Math.ceil(rect.width/12));
         for(let i=0;i<count;i++){
           const t=(i+rand())/count, piece=document.createElement("i");
           piece.className="snow-fragment";piece.setAttribute("aria-hidden","true");
@@ -802,6 +818,7 @@ const deviceLang=(tg?.initDataUnsafe?.user?.language_code||navigator.language||"
 const autoLanguage=["nl","ru","fr"].includes(deviceLang)?deviceLang:"en";
 const deviceZone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const dictionary=new Map(LABELS.trim().split(/\r?\n/).map(line=>{const row=line.split("|");return [row[0],row]}));
+dictionary.set("FadeHost 5.4.1 required for usage and maintenance.",["FadeHost 5.4.1 required for usage and maintenance.","Werk de bot op FadeHost bij naar 5.4.1 voor verbruik en onderhoud.","Mettez le bot FadeHost \u00e0 jour vers la version 5.4.1 pour les statistiques et la maintenance.","\u0414\u043b\u044f \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043a\u0438 \u0438 \u043e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u044f \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0431\u043e\u0442\u0430 FadeHost \u0434\u043e 5.4.1."]);
 let lang=autoLanguage;
 function tr(key,value){
   const row=dictionary.get(key);
@@ -864,12 +881,18 @@ function counter(label,total){
   }
   return value;
 }
+// Both worker generations restrict the members array to the verified bot owner.
+function ownerAccess(){
+  return !!state && !state.readOnly && Array.isArray(state.members);
+}
 function schedule(view){
+  const zoned=Object.prototype.hasOwnProperty.call(state,"timeZone");
+  const current=/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(state.quiet)?state.quiet:"off";
   const panel=node("section","","card schedule");
-  const check=node("input","");check.type="checkbox";check.checked=state.quiet!=="off";
+  const check=node("input","");check.type="checkbox";check.checked=current!=="off";
   const label=node("label","");label.append(check," "+tr("Quiet hours"));
   const grid=node("div","","row");
-  const times=(check.checked?state.quiet:"22:00-07:00").split("-");
+  const times=(check.checked?current:"22:00-07:00").split("-");
   const fields=["From","Until"].map((key,i)=>{
     const el=node("input",""),wrapper=node("label",key);
     el.type="time";el.value=times[i].padStart(5,"0");
@@ -877,18 +900,34 @@ function schedule(view){
     return el;
   });
   const toggle=()=>{grid.hidden=!check.checked;queueMicrotask(winter.decorate)};
-  check.onchange=toggle;toggle();
-  const zoneLabel=node("label","Time zone");
-  const zones=new Set([state.timeZone,deviceZone,"UTC","Europe/Brussels","Europe/Kyiv",...(Intl.supportedValuesOf?.("timeZone")||["Europe/Paris","Europe/London","Europe/Amsterdam","Europe/Berlin","Europe/Warsaw","America/New_York","Asia/Tokyo"])].filter(Boolean));
-  const zone=select([...zones].map(z=>[z,z.replaceAll("_"," ")]),state.timeZone||deviceZone,()=>{});
-  const shell=node("span","","snow-field");shell.append(zone);zoneLabel.append(shell);
+  check.onchange=()=>{haptic();toggle()};toggle();
+  const zoneLabel=node("label",zoned?"Time zone":"Server time");
+  let zone;
+  if(zoned){
+    const choices=new Set([state.timeZone,deviceZone,"UTC","Europe/Brussels","Europe/Kyiv","Europe/London","Europe/Paris","Europe/Amsterdam","Europe/Berlin","Europe/Warsaw","America/New_York","Asia/Tokyo"].filter(Boolean));
+    zone=select([...choices].map(z=>[z,z.replace(/_/g," ")]),state.timeZone||deviceZone,()=>{},true);
+    // Expand the list only when the owner of the schedule opens it.
+    function expand(){
+      if(zone.dataset.expanded)return;
+      zone.dataset.expanded="1";
+      try{
+        for(const z of Intl.supportedValuesOf("timeZone"))if(!choices.has(z))zone.add(new Option(z.replace(/_/g," "),z));
+      }catch{}
+    }
+    zone.onpointerdown=zone.onfocus=expand;
+    const shell=node("span","","snow-field");shell.append(zone);zoneLabel.append(shell);
+  }
   const note=node("p","Alerts wait until quiet hours end.");
-  if(!state.timeZone&&check.checked)note.textContent=tr("Server time")+" \u00b7 "+state.quiet+". "+note.textContent;
+  if(zoned&&!state.timeZone&&check.checked)note.textContent=tr("Server time")+" \u00b7 "+state.quiet+". "+note.textContent;
   panel.append(label,grid,zoneLabel,note,button("Save schedule",()=>{
     if(check.checked&&(!fields.every(x=>x.value)||fields[0].value===fields[1].value)){
       note.textContent=tr("Choose two different times.");return;
     }
-    sync({action:"set_quiet",quiet:check.checked?fields.map(x=>x.value).join("-"):"off",timeZone:zone.value});
+    if(busy)return;
+    haptic();
+    const settings={action:"set_quiet",quiet:check.checked?fields.map(x=>x.value).join("-"):"off"};
+    if(zoned)settings.timeZone=zone.value;
+    sync(settings);
   },"primary"));
   view.append(panel);
 }
@@ -904,6 +943,10 @@ function admin(view){
   metric("Registered",1+state.members.length);
   metric("Approved",1+state.members.filter(m=>m.status==="approved").length);
   metric("Pending",state.members.filter(m=>m.status==="pending").length);
+  if(!a?.today||!a?.month){
+    box.append(node("p","FadeHost 5.4.1 required for usage and maintenance."));
+    view.append(box);return;
+  }
   box.append(node("h2","Gemini · UTC"));
   for(const [key,d] of [["Today",a.today],["This month",a.month]]){
     metric(key,[d.calls+" "+tr("requests"),d.tokens.toLocaleString(lang)+" "+tr("tokens"),d.errors+" "+tr("errors")].join(" · "));
@@ -923,67 +966,72 @@ function admin(view){
 }
 function bindPull(){
   if(tg?.isVersionAtLeast?.("7.7"))tg.disableVerticalSwipes?.();
-  const pill=$("pull"),panels=[document.querySelector(".topbar"),$("radar"),$("serverCard"),$("view")];
-  let drag=null,frame=0,offset=0;
+  // Keep the entire document on the browser's native scrolling path.
+  // Read the scroll range once, move only the indicator or final card.
+  const pill=$("pull"),view=$("view");
+  let drag=null,frame=0,target=null,offset=0;
   function paint(y){
     offset=y;
-    for(const panel of panels) panel.style.translate=y?("0 "+y.toFixed(2)+"px"):"";
+    if(target)target.style.translate=y?"0 "+y.toFixed(1)+"px":"";
+  }
+  function stop(){
+    cancelAnimationFrame(frame);
+    paint(0);target=null;drag=null;
+    pill.textContent="";pill.style.transform="";
   }
   function release(velocity=0){
     drag=null;
     pill.textContent="";pill.style.transform="";
     cancelAnimationFrame(frame);
-    if(!offset||reduced())return paint(0);
-    // Critically damped return with bounded release speed.
-    const y=offset,k=19,v=Math.min(90,Math.max(-k*Math.abs(y),Math.sign(y)*velocity))*Math.sign(y);
+    if(!offset||reduced())return stop();
+    const y=offset,k=24,v=Math.min(-k*y,Math.max(-45,velocity));
     const start=performance.now();
     function settle(now){
       const t=Math.max(0,now-start)/1000,next=(y+(v+k*y)*t)*Math.exp(-k*t);
-      if(Math.abs(next)<.2)return paint(0);
+      if(Math.abs(next)<.25)return stop();
       paint(next);frame=requestAnimationFrame(settle);
     }
     frame=requestAnimationFrame(settle);
   }
   document.addEventListener("touchstart",e=>{
-    if(drag)release();
-    if(busy||e.touches.length!==1||document.body.inert||(!tabs.includes(tab)&&tab!=="Administration")||$("watchSheet")?.open||
-      e.target.closest("input,textarea,select,nav,dialog,[contenteditable=true]"))return;
+    if(drag||target)stop();
+    if(busy||e.touches.length!==1||document.body.inert||(!tabs.includes(tab)&&tab!=="Administration")||
+      $("watchSheet")?.open||e.target.closest("input,textarea,select,nav,dialog,[contenteditable=true]"))return;
     const t=e.touches[0];
-    drag={x:t.clientX,y:t.clientY,prev:t.clientY,top:window.scrollY<=1,dir:0,time:e.timeStamp,v:0,ready:false,tab};
+    drag={x:t.clientX,y:t.clientY,prev:t.clientY,top:window.scrollY<=1,dir:0,time:e.timeStamp,v:0,ready:false,tab,
+      max:Math.max(0,document.documentElement.scrollHeight-innerHeight),reduce:reduced()};
   },{passive:true});
   document.addEventListener("touchmove",e=>{
     if(!drag)return;
     const t=e.touches[0];
-    if(e.touches.length!==1||drag.tab!==tab)return release();
+    if(e.touches.length!==1||drag.tab!==tab||busy)return stop();
     const dy=t.clientY-drag.y;
     if(!drag.dir){
-      if(Math.abs(t.clientX-drag.x)>Math.abs(dy)+6)return release();
+      if(Math.abs(t.clientX-drag.x)>Math.abs(dy)+6)return stop();
       if(Math.abs(dy)<5)return;
-      const bottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
-      if(drag.top&&window.scrollY<=1&&dy>0&&!busy)drag.dir=1;
-      else if(bottom&&dy<0){
+      if(drag.top&&window.scrollY<=1&&dy>0)drag.dir=1;
+      else if(window.scrollY>=drag.max-2&&dy<0){
+        if(drag.reduce)return stop();
         drag.dir=-1;drag.y=drag.prev;
+        target=view.lastElementChild;
       }else{
         drag.top=false;drag.prev=t.clientY;return;
       }
-      cancelAnimationFrame(frame);
     }
-    if(e.cancelable)e.preventDefault();
     const distance=Math.max(0,(t.clientY-drag.y)*drag.dir);
-    const limit=drag.dir>0?68:34;
-    const next=drag.dir*limit*(1-Math.exp(-distance/(limit*2)));
-    const dt=Math.max(8,e.timeStamp-drag.time);
-    drag.v=.35*drag.v+.65*(next-offset)*1000/dt;
-    drag.time=e.timeStamp;
-    if(!reduced())paint(next);
     if(drag.dir>0){
       drag.ready=distance>=76;
       const label=distance<6?"":tr(drag.ready?"Release to refresh":"Pull to refresh");
       if(pill.textContent!==label)pill.textContent=label;
-      pill.style.transform="translate(-50%,"+(reduced()?0:next-35)+"px)";
+      pill.style.transform="translate(-50%,"+(drag.reduce?0:56*(1-Math.exp(-distance/72))-35)+"px)";
+    }else{
+      const next=-17*(1-Math.exp(-distance/66));
+      drag.v=.35*drag.v+.65*(next-offset)*1000/Math.max(8,e.timeStamp-drag.time);
+      drag.time=e.timeStamp;
+      if(Math.abs(next-offset)>.15)paint(next);
     }
-  },{passive:false});
-  document.addEventListener("touchcancel",()=>release());
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{if(drag)release()},{passive:true});
   document.addEventListener("touchend",e=>{
     if(!drag)return;
     const refresh=drag.ready&&!busy&&drag.tab===tab&&window.scrollY<=1;
@@ -994,7 +1042,7 @@ function bindPull(){
       pill.style.transform="translateX(-50%)";
       sync().finally(()=>{pill.textContent="";pill.style.transform=""});
     }
-  });
+  },{passive:true});
 }
 function parcel(){
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -1111,24 +1159,24 @@ function startIntro(){
   setTimeout(()=>{if(waiting){waiting=false;launch()}},5000);
 }
 function acceptOwner(){
-  if(activeLook&&!state?.admin){applyLook(null);winter.update()}
+  if(activeLook&&!ownerAccess()){applyLook(null);winter.update()}
   if(!waiting)return;
   waiting=false;
-  const p=state?.admin&&Array.isArray(state.members)&&queued();
+  const p=ownerAccess()&&queued();
   if(p){
     try{localStorage.removeItem(ownerKey())}catch{}
     selection=p;applyLook(p);launch(p);
   }else launch();
 }
 function studio(view){
-  if(!state?.admin||!Array.isArray(state.members))return;
+  if(!ownerAccess())return;
   const box=node("section","","card studio");
   const hint=node("p","Only on this device"),status=node("p","");
   status.setAttribute("role","status");
   const b=node("label","Entrance");
   b.append(select(animations.map((v,i)=>[v,entrances[i]]),selection.animation,v=>selection.animation=v));
   const run=button("Preview now",()=>{
-    if(!state?.admin||busy)return;
+    if(!ownerAccess()||busy)return;
     const p={...selection};
     tab="Home";filter="";window.scrollTo(0,0);applyLook(p);render();launch(p);
   },"primary");
@@ -1141,7 +1189,7 @@ function studio(view){
   }
   const save=button("Use next time",()=>{
     try{
-      if(!ownerKey()||!state?.admin)throw Error();
+      if(!ownerKey()||!ownerAccess())throw Error();
       localStorage.setItem(ownerKey(),JSON.stringify(selection));showQueue();
     }catch{status.textContent=tr("Storage unavailable")}
   });
@@ -1280,26 +1328,26 @@ function ribbon(w,h,logo,year){
 function launch(look=null){
   const root=document.documentElement,canvas=$("launch"),ctx=canvas.getContext("2d");
   const logo=2,year=(look?.animation??defaults.animation)==="year",rocket=year;
-  let done=false,frame=0;
+  let done=false,frame=0,fade=null;
   function finish(seeds=[]){
     if(done)return;
     done=true;cancelAnimationFrame(frame);canvas.hidden=true;
     delete root.dataset.intro;document.body.inert=false;
-    for(const k of ["--body-alpha","--scene-alpha","--ink-alpha","--glint","--veil","--surface"])root.style?.removeProperty(k);
+    fade?.cancel();
     winter.update(seeds);
   }
   if(!ctx||reduced()||(!look&&!winter.enabled()))return finish();
-  const w=innerWidth,h=innerHeight,ratio=Math.min(2,devicePixelRatio||1);
+  const w=innerWidth,h=innerHeight,ratio=Math.min(1.35,devicePixelRatio||1,Math.sqrt(840000/(w*h)));
   const track=ribbon(w,h,logo,year),{x,y,sky,s}=track;
   const fire=rocket?track.fire:track.exit+480,open=track.exit+(rocket?100:-220),end=fire+1580;
   const cut=t=>Math.max(0,Math.min(1,t)),ease=t=>cut(t)**2*(3-2*cut(t)),rand=Math.random;
   const colors=["#fff6d2","#ffd098","#ff9fbe","#adeaff","#dbc7ff"];
-  const count=w<500?490:630;
+  const count=w<540?210:300;
   const sparks=Array.from({length:count},(_,i)=>{
     const phase=rand()*6.283,lane=(i+rand())/count;
     const a=6.283*(i%70)/70+(rand()-.5)*.045;
     const reach=Math.min(w*.51,h*.213)*(.34+.66*rand());
-    const p={lane,phase,spread:(rand()+rand()-1),z:rand(),r:(.8+rand()*1.34)*Math.min(s,1.25),
+    const p={lane,phase,spread:(rand()+rand()-1),z:rand(),r:(1+rand()*1.5)*Math.min(s,1.25),
       dx:Math.cos(a)*reach,dy:Math.sin(a)*reach*.8,c:colors[(i%70)%colors.length]};
     const origin=track.at(fire,lane);
     p.x=origin.px;p.y=origin.py;return p;
@@ -1316,19 +1364,16 @@ function launch(look=null){
     const a=1-Math.exp(-4.3*Math.max(0,u));
     return [p.x+p.dx*a,p.y+p.dy*a+Math.min(h,950)*.164*u*u];
   }
-  function material(t){
-    const settle=ease((t-fire+480)/1830);
-    const scene=ease((t-open-120)/(fire-open+1150));
-    const values={"--body-alpha":ease((t-open)/920),"--scene-alpha":scene,
-      "--ink-alpha":settle,"--glint":1-settle,"--veil":1-ease((t-open+80)/750),
-      "--surface":.024+.976*settle};
-    for(const k in values){
-      const next=values[k].toFixed(4);
-      if(previous[k]!==next)root.style.setProperty(k,previous[k]=next);
-    }
+  // Fade a single layer. Repainting CSS gradients on every card on every
+  // frame made even small feeds expensive on mobile WebViews.
+  const veil=$("veil");
+  let revealed=false,previousTime=0,stride=1,slowFrames=0;
+  function reveal(){
+    revealed=true;
+    fade=veil.animate?.([{opacity:1},{opacity:0}],{duration:680,easing:"ease-in-out",fill:"forwards"});
+    if(!fade)veil.style.opacity="0";
   }
-  const previous={};
-  material(0);
+  veil.style.opacity="";
   root.dataset.intro="flow";document.body.inert=true;canvas.hidden=false;winter.update();
   canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
   let start;
@@ -1347,11 +1392,18 @@ function launch(look=null){
       for(const p of following)seeds.push({...p,y:(u-p.delay)*p.speed-3});
       return finish(seeds);
     }
-    if(t>=open-80)material(t);
+    if(!revealed&&t>=open-80)reveal();
+    if(previousTime && stride===1){
+      slowFrames=clock-previousTime>37?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=3)stride=2;
+    }
+    previousTime=clock;
     if(t>=open+920&&document.body.inert)document.body.inert=false;
     ctx.clearRect(0,0,w,h);
     if(u<0){
-      for(const [i,p] of (year&&t<track.goldStart?flakes:sparks).entries()){
+      const stream=year&&t<track.goldStart?flakes:sparks;
+      for(let i=0;i<stream.length;i+=stride){
+        const p=stream[i];
         const a=track.at(t,p.lane);
         if(!a)continue;
         const turn=p.phase+t*.0042;
@@ -1368,10 +1420,12 @@ function launch(look=null){
     }else{
       if(rocket&&u<.32)point(x,sky,10+u*100,"#fff5cd",.56*(1-u/.32)**3);
       sparks.forEach((p,i)=>{
-        const [px,py]=position(p,u),[tx,ty]=position(p,u-.043);
+        if(stride===2&&i%2&&i%25)return;
+        const [px,py]=position(p,u);
         const snow=i%25===0;
         const alpha=snow?1-(.84-p.r*.25)*ease((u-.51)/.77):.78*(1-ease((u-.47-p.z*.29)/.71));
         if(rocket&&i%4===0){
+          const [tx,ty]=position(p,u-.043);
           ctx.globalAlpha=alpha*.6;ctx.strokeStyle=p.c;ctx.lineWidth=p.r*.78;
           ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px,py);ctx.stroke();
         }
@@ -1646,6 +1700,14 @@ function launch(look=null){
           return sync(undefined,background);
         }
         if(cloud) next.readOnly=next.readOnly!==false;
+        // The cloud response is one versioned snapshot per Telegram account.
+        if(cloud&&!payload&&!pendingId&&!state?.saved&&next.updated_at&&state?.updated_at===next.updated_at&&
+           next.readOnly===state.readOnly&&Array.isArray(next.members)===Array.isArray(state.members)&&
+           ["Home","Saved","Watches","Activity"].includes(tab)&&connectedAt&&!next.message){
+          connectedAt=Date.now();
+          if(!background)$("notice").textContent="";
+          return;
+        }
         if(cloud && pendingId) remember(null);
         state=next;
         acceptOwner();
@@ -1673,7 +1735,7 @@ function launch(look=null){
         $("notice").textContent=message($("notice").textContent);
         connectedAt=0;
         $("connection").textContent=tr("Offline");
-        if(state?.admin&&tab==="Administration")$("view").replaceChildren(node("p","Reconnect to check the server."));
+        if(ownerAccess()&&tab==="Administration")$("view").replaceChildren(node("p","Reconnect to check the server."));
         $("connection").setAttribute("data-off","true");
       } finally {
         if(!state){$("view").replaceChildren();acceptOwner()}
@@ -1913,11 +1975,11 @@ function launch(look=null){
     }
     let lastTab, lastMode, lastFilter;
     function render() {
-      const owner=!!state.admin&&Array.isArray(state.members)&&!state.readOnly;
+      const owner=ownerAccess();
       if(tab==="Administration"&&!owner)tab="Settings";
       localize();
       $("serverCard").hidden=tab!=="Settings"||!!(state.maintenance&&!state.admin);
-      queueMicrotask(winter.decorate);
+      if(!document.documentElement.dataset.intro&&winter.enabled()&&!reduced())queueMicrotask(winter.decorate);
       if(state.maintenance&&!state.admin){
         $("view").replaceChildren(node("h1","Maintenance"),node("p","Back soon."));
         $("editor").hidden=$("radar").hidden=true;$("nav").replaceChildren();
@@ -2058,21 +2120,20 @@ function launch(look=null){
           ]) view.append(node("p",tr(label)+" · "+tr(value),"card"));
           return;
         }
+        if(owner)view.append(button("Admin",()=>{
+          if(busy)return;
+          haptic();tab="Administration";$("notice").textContent="";render();window.scrollTo(0,0);
+        },"owner-entry"));
         field("Language",select([["auto","Automatic"],["en","English"],["nl","Nederlands"],["fr","Français"],["ru","Русский"]],state.autoLang?"auto":state.language,
           value=>sync({action:"set_language",language:value==="auto"?autoLanguage:value,automatic:value==="auto"})));
         if(/^[a-zA-Z0-9_]{5,32}$/.test(state.botName))view.append(button("Invite a friend",()=>share("https://t.me/"+state.botName+"?start=invite","2dehands"),"invite"));
-        if("timeZone" in state)schedule(view);
+        schedule(view);
         if(typeof state.daily==="boolean"){
           field("New offers",select([["instant","Feed and Telegram alerts"],["daily",tr("Daily digest · 09:00")+" · "+(state.timeZone||tr("Server time"))],["feed","Feed only"]],
             !state.alerts?"feed":state.daily?"daily":"instant",mode=>sync({action:"set_delivery",mode})));
         } else field("New offers",select([["yes","Feed and Telegram alerts"],["no","Feed only"]],state.alerts?"yes":"no",
           v=>sync({action:"set_alerts",enabled:v==="yes"})));
         field("Monitoring",button(state.paused?"Resume watches":"Pause watches",()=>sync({action:state.paused?"resume_user":"pause_user"})));
-        if(!("timeZone" in state))field("Quiet hours",select(["off","22:00-07:00","23:00-07:30","00:00-08:00",state.quiet].map(h=>[h,h]),state.quiet,quiet=>sync({action:"set_quiet",quiet})));
-        if(owner)view.append(button("Admin",()=>{
-          if(busy)return;
-          tab="Administration";$("notice").textContent="";render();window.scrollTo(0,0);
-        },"owner-entry"));
       }
     }
     $("brandMark").innerHTML=logoHTML(2);

@@ -22,6 +22,7 @@
     button:focus-visible,select:focus-visible,input:focus,textarea:focus,.toggle:focus-within{outline:2px solid var(--violet);outline-offset:2px}
     svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
     .topbar,.brand,.controls,.filters,.heading,.switch-row,.scanline{display:flex;align-items:center;gap:9px}
+    #pageContent{display:flow-root}
     .topbar{padding:15px 0;justify-content:center}
     .brand{font-weight:800;font-size:21px;letter-spacing:-1px}
     .brand svg{width:32px;height:32px;stroke:none}
@@ -343,8 +344,8 @@ html[data-typing] body{padding-bottom:48vh}
 /* The same surfaces stay mounted from their first frame through normal use. */
 :root{--surface:1;--body-alpha:1;--scene-alpha:1;--ink-alpha:1;--glint:0;--veil:0}
 html[data-intro=trace] body{opacity:0}
-#veil{position:fixed;inset:0;pointer-events:none;z-index:89;background:radial-gradient(ellipse at 50% 42%,#1f3552,#091223 74%,#060c18)}
-html:not([data-intro=flow]) #veil{display:none}
+#introCover{position:fixed;inset:0;pointer-events:none;z-index:89;background:radial-gradient(ellipse at 50% 42%,#1f3552,#091223 74%,#060c18)}
+html:not([data-intro=flow]) #introCover{display:none}
 html[data-intro=flow] :is(.lights,.beam,.shimmer){animation-play-state:paused}
 @media (pointer:coarse){
  .valley .lights{animation:none}
@@ -479,8 +480,9 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
     <svg class="bank east" viewBox="0 0 260 460" preserveAspectRatio="xMinYMax slice"><use href="#snowbank"/></svg>
   </div>
   <canvas id="snowfall" aria-hidden="true"></canvas>
-  <div id="veil" aria-hidden="true"></div><canvas id="launch" aria-hidden="true"></canvas><div id="pull" role="status"></div>
+  <div id="introCover" aria-hidden="true"></div><canvas id="launch" aria-hidden="true"></canvas><div id="pull" role="status"></div>
   <div id="landscape" aria-hidden="true"></div>
+  <div id="pageContent">
   <div class="topbar">
     <div class="brand"><span class="brand-icon" id="brandMark" data-snow-key="logo"></span></div>
   </div>
@@ -641,6 +643,7 @@ body #view .watch-picker .watch-trigger,body #view .watch-picker select{
     <div id="previewBox"></div>
   </div>
 
+  </div>
   <nav id="nav"></nav>
   <dialog id="watchSheet" aria-labelledby="sheetTitle"></dialog>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -856,6 +859,12 @@ function localize(){
 function haptic(){
   if(!reduced()&&tg?.isVersionAtLeast?.("6.1"))try{tg.HapticFeedback?.impactOccurred("light")}catch{}
 }
+function inviteLink(value){
+  const name=typeof value==="string"?value.trim().replace(/^@/,""):"";
+  // Older worker snapshots omit botName. Use this deployment's documented bot.
+  const handle=/^[a-z][a-z0-9_]{1,28}bot$/i.test(name)?name:"geminitweedehandsbot";
+  return "https://t.me/"+handle+"?start=invite";
+}
 async function share(url,title){
   const link="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(title);
   try{
@@ -966,36 +975,40 @@ function admin(view){
 }
 function bindPull(){
   if(tg?.isVersionAtLeast?.("7.7"))tg.disableVerticalSwipes?.();
-  // Keep the entire document on the browser's native scrolling path.
-  // Read the scroll range once, move only the indicator or final card.
-  const pill=$("pull"),view=$("view");
-  let drag=null,frame=0,target=null,offset=0;
+  // Move one surface at the edges. The navigation and village stay fixed.
+  const pill=$("pull"),content=$("pageContent");
+  let drag=null,frame=0,offset=0,pending=0;
   function paint(y){
+    content.style.transform=y?"translate3d(0,"+y.toFixed(1)+"px,0)":"";
+  }
+  function move(y){
     offset=y;
-    if(target)target.style.translate=y?"0 "+y.toFixed(1)+"px":"";
+    if(!pending)pending=requestAnimationFrame(()=>{pending=0;paint(offset)});
   }
   function stop(){
-    cancelAnimationFrame(frame);
-    paint(0);target=null;drag=null;
+    cancelAnimationFrame(frame);cancelAnimationFrame(pending);
+    frame=pending=offset=0;paint(0);drag=null;
     pill.textContent="";pill.style.transform="";
   }
   function release(velocity=0){
     drag=null;
     pill.textContent="";pill.style.transform="";
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(pending);pending=0;
     if(!offset||reduced())return stop();
-    const y=offset,k=24,v=Math.min(-k*y,Math.max(-45,velocity));
+    const y=offset,k=22,sign=Math.sign(y);
+    const v=sign*Math.max(-k*Math.abs(y),Math.min(70,sign*velocity));
     const start=performance.now();
     function settle(now){
       const t=Math.max(0,now-start)/1000,next=(y+(v+k*y)*t)*Math.exp(-k*t);
-      if(Math.abs(next)<.25)return stop();
+      if(Math.abs(next)<.25){frame=offset=0;paint(0);return}
       paint(next);frame=requestAnimationFrame(settle);
     }
     frame=requestAnimationFrame(settle);
   }
   document.addEventListener("touchstart",e=>{
-    if(drag||target)stop();
-    if(busy||e.touches.length!==1||document.body.inert||(!tabs.includes(tab)&&tab!=="Administration")||
+    if(busy)return;
+    if(drag||frame||pending)stop();
+    if(e.touches.length!==1||document.body.inert||(!tabs.includes(tab)&&tab!=="Administration")||
       $("watchSheet")?.open||e.target.closest("input,textarea,select,nav,dialog,[contenteditable=true]"))return;
     const t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,prev:t.clientY,top:window.scrollY<=1,dir:0,time:e.timeStamp,v:0,ready:false,tab,
@@ -1013,7 +1026,6 @@ function bindPull(){
       else if(window.scrollY>=drag.max-2&&dy<0){
         if(drag.reduce)return stop();
         drag.dir=-1;drag.y=drag.prev;
-        target=view.lastElementChild;
       }else{
         drag.top=false;drag.prev=t.clientY;return;
       }
@@ -1023,12 +1035,14 @@ function bindPull(){
       drag.ready=distance>=76;
       const label=distance<6?"":tr(drag.ready?"Release to refresh":"Pull to refresh");
       if(pill.textContent!==label)pill.textContent=label;
-      pill.style.transform="translate(-50%,"+(drag.reduce?0:56*(1-Math.exp(-distance/72))-35)+"px)";
-    }else{
-      const next=-17*(1-Math.exp(-distance/66));
+      pill.style.transform="translate(-50%,"+(drag.reduce?0:Math.min(0,distance*.68-40))+"px)";
+    }
+    if(!drag.reduce){
+      const limit=drag.dir>0?72:31;
+      const next=drag.dir*limit*(1-Math.exp(-distance/(limit*1.35)));
       drag.v=.35*drag.v+.65*(next-offset)*1000/Math.max(8,e.timeStamp-drag.time);
       drag.time=e.timeStamp;
-      if(Math.abs(next-offset)>.15)paint(next);
+      if(Math.abs(next-offset)>.15)move(next);
     }
   },{passive:true});
   document.addEventListener("touchcancel",()=>{if(drag)release()},{passive:true});
@@ -1038,9 +1052,8 @@ function bindPull(){
     release(e.timeStamp-drag.time<80?drag.v:0);
     if(refresh){
       haptic();page=savedPage=0;
-      pill.textContent=tr("Loading:");
-      pill.style.transform="translateX(-50%)";
-      sync().finally(()=>{pill.textContent="";pill.style.transform=""});
+      // sync already announces loading in the page status region.
+      sync();
     }
   },{passive:true});
 }
@@ -1328,12 +1341,12 @@ function ribbon(w,h,logo,year){
 function launch(look=null){
   const root=document.documentElement,canvas=$("launch"),ctx=canvas.getContext("2d");
   const logo=2,year=(look?.animation??defaults.animation)==="year",rocket=year;
-  let done=false,frame=0,fade=null;
+  let done=false,frame=0;
   function finish(seeds=[]){
     if(done)return;
     done=true;cancelAnimationFrame(frame);canvas.hidden=true;
     delete root.dataset.intro;document.body.inert=false;
-    fade?.cancel();
+
     winter.update(seeds);
   }
   if(!ctx||reduced()||(!look&&!winter.enabled()))return finish();
@@ -1366,14 +1379,11 @@ function launch(look=null){
   }
   // Fade a single layer. Repainting CSS gradients on every card on every
   // frame made even small feeds expensive on mobile WebViews.
-  const veil=$("veil");
-  let revealed=false,previousTime=0,stride=1,slowFrames=0;
-  function reveal(){
-    revealed=true;
-    fade=veil.animate?.([{opacity:1},{opacity:0}],{duration:680,easing:"ease-in-out",fill:"forwards"});
-    if(!fade)veil.style.opacity="0";
-  }
-  veil.style.opacity="";
+  const cover=$("introCover");
+  // Use the particle clock so a late frame cannot leave the cover over the burst.
+  const revealAt=open-80,clearAt=Math.min(revealAt+870,fire-100);
+  let uncovered=false,previousTime=0,stride=1,slowFrames=0;
+  cover.hidden=false;cover.style.opacity="1";
   root.dataset.intro="flow";document.body.inert=true;canvas.hidden=false;winter.update();
   canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
   let start;
@@ -1392,7 +1402,10 @@ function launch(look=null){
       for(const p of following)seeds.push({...p,y:(u-p.delay)*p.speed-3});
       return finish(seeds);
     }
-    if(!revealed&&t>=open-80)reveal();
+    if(!uncovered&&t>=revealAt){
+      if(t>=clearAt){cover.hidden=true;uncovered=true}
+      else cover.style.opacity=String(1-ease((t-revealAt)/(clearAt-revealAt)));
+    }
     if(previousTime && stride===1){
       slowFrames=clock-previousTime>37?slowFrames+1:Math.max(0,slowFrames-1);
       if(slowFrames>=3)stride=2;
@@ -2126,7 +2139,7 @@ function launch(look=null){
         },"owner-entry"));
         field("Language",select([["auto","Automatic"],["en","English"],["nl","Nederlands"],["fr","Français"],["ru","Русский"]],state.autoLang?"auto":state.language,
           value=>sync({action:"set_language",language:value==="auto"?autoLanguage:value,automatic:value==="auto"})));
-        if(/^[a-zA-Z0-9_]{5,32}$/.test(state.botName))view.append(button("Invite a friend",()=>share("https://t.me/"+state.botName+"?start=invite","2dehands"),"invite"));
+        view.append(button("Invite a friend",()=>share(inviteLink(state.botName),"2dehands"),"invite"));
         schedule(view);
         if(typeof state.daily==="boolean"){
           field("New offers",select([["instant","Feed and Telegram alerts"],["daily",tr("Daily digest · 09:00")+" · "+(state.timeZone||tr("Server time"))],["feed","Feed only"]],
